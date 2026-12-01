@@ -37,7 +37,9 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputDir=.
-OutputBaseFilename=Ciechino-Setup-{#Versione}
+; Il nome e' fisso, senza la versione, perche' il link releases/latest/download/Ciechino-Setup.exe
+; degli annunci valga per ogni release (Gabriele, 2 dicembre 2026).
+OutputBaseFilename=Ciechino-Setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

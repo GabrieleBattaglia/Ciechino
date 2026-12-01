@@ -109,7 +109,7 @@ def test_l_appid_e_nuovo():
 def test_l_installatore_dice_le_scelte_di_ciechino():
     righe = _testo(ISS).splitlines()
     for riga in ("AppName=Ciechino", "PrivilegesRequired=lowest", r"DefaultDirName={autopf}\Ciechino", "LicenseFile=LICENSE",
-                 "OutputBaseFilename=Ciechino-Setup-{#Versione}", r"UninstallDisplayIcon={app}\Ciechino.exe"):
+                 "OutputBaseFilename=Ciechino-Setup", r"UninstallDisplayIcon={app}\Ciechino.exe"):
         assert riga in righe, riga
     assert any("Italian.isl" in r for r in righe)
 
@@ -207,7 +207,7 @@ def test_setup_maker_compila_con_la_versione(senza_effetti, tmp_path, monkeypatc
     eseguibile.write_bytes(b"")
     assert setup_maker.main() == 0
     assert senza_effetti["processi"] == [([iscc, "/Q", f"/DVersione={__version__}", "Ciechino.iss"], {"cwd": str(tmp_path), "check": False})]
-    assert capsys.readouterr().out.strip() == f"Installatore creato: Ciechino-Setup-{__version__}.exe"
+    assert capsys.readouterr().out.strip() == f"Installatore creato: Ciechino-Setup.exe, versione {__version__}"
     senza_effetti["codice"] = 2
     assert setup_maker.main() == 2
 

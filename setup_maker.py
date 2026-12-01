@@ -3,8 +3,9 @@ Ciechino, utilità: compila l'installatore con Inno Setup.
 Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode).
 Nasce il 2026-11-19 con la 0.1.0, sul modello di setup_maker.py di MESS: il pacchetto ha un
 installatore, che chiede di accettare la licenza. Compila Ciechino.iss col compilatore di Inno Setup 6,
-passandogli la versione di version.py, e scrive Ciechino-Setup-<versione>.exe nella cartella del
-progetto, accanto a Ciechino.zip. Si lancia dopo PyInstaller e zip_maker.py, con dist ripulita
+passandogli la versione di version.py, e scrive Ciechino-Setup.exe nella cartella del progetto,
+accanto a Ciechino.zip: dalla 2.1.0 il nome non ha la versione, perché il link a
+releases/latest/download resti valido. Si lancia dopo PyInstaller e zip_maker.py, con dist ripulita
 (prontuario, fase 7.0 e 7.5). Il compilatore si cerca nella variabile CIECHINO_ISCC, poi sulla path,
 poi nelle cartelle dove Inno Setup si installa.
 Si lancia a mano: importarlo non fa niente.
@@ -48,7 +49,7 @@ def main():
     if esito.returncode:
         print(f"Installatore non creato: ISCC ha finito con il codice {esito.returncode}.")
         return esito.returncode
-    print(f"Installatore creato: {NOME}-Setup-{__version__}.exe")
+    print(f"Installatore creato: {NOME}-Setup.exe, versione {__version__}")
     return 0
 
 

@@ -5,7 +5,7 @@ build/
 dist/
 *.zip
 # L'installatore di Inno Setup, che setup_maker.py scrive accanto a Ciechino.zip
-Ciechino-Setup-*.exe
+Ciechino-Setup*.exe
 # Il file temporaneo della scrittura sicura dei dati
 *.tmp
 .pytest_cache/
