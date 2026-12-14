@@ -465,8 +465,8 @@ def _testo_volo(proiettile):
             altezza=_metri(volo.altezza_massima), gittata=_metri(volo.gittata), secondi=testi.numero(volo.durata / VELOCITA_DEL_TEMPO, 1)),
         # Traduttori: forma è un timbro, come «seno».
         _("Il proiettile suona in {forma}, la forma che hai scelto con Proiettile nel menu Impostazioni, e segue le regole dello spazio come i "
-          "bersagli: la panoramica per il lato, la nota per l'altezza, il volume per la distanza. Lo sparo e il tonfo arrivano dal punto in cui "
-          "avvengono.").format(forma=NOMI_DELLE_PORTANTI.get(proiettile, proiettile)),
+          "bersagli: la nota per l'altezza e il volume per la distanza; il lato no, perché parte dal centro, come lo sparo, e si sposta "
+          "verso il lato del tiro mentre vola, fino al punto dove arriva. Lo sparo e il tonfo arrivano dal punto in cui avvengono.").format(forma=NOMI_DELLE_PORTANTI.get(proiettile, proiettile)),
     )
 
 

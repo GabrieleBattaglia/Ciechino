@@ -382,18 +382,34 @@ def parametri_del_proiettile(volo):
     """La funzione parametri(tempi_di_gioco, tempi_audio) per la voce del proiettile: la posizione
     al tempo di volo, cioè il tempo di gioco meno la partenza tenuto fra 0 e la durata, diventa
     (frequenze, pan, guadagni lineari) con fisica.suono_di, più PROIETTILE_DB. Tre array lunghi come
-    i tempi; il tempo dell'audio non conta, ma si accetta per avere la firma di ogni voce del motore."""
+    i tempi; il tempo dell'audio non conta, ma si accetta per avere la firma di ogni voce del motore.
+    La panoramica, da D35, non è quella dello spazio: vista dal cannone, che sta sulla stessa verticale
+    della parabola, sarebbe ferma nel punto della direzione dal primo istante, e il colpo sembrerebbe
+    partire dal puntatore. Parte invece dal centro, dal cannone, e va in linea retta fino alla panoramica
+    del punto finale, fisica.pan_di, proporzionale ai metri percorsi in orizzontale sul totale del volo:
+    a metà strada è a metà, e all'impatto è esattamente quella dell'effetto, sul bersaglio o a terra.
+    Senza attrito la velocità orizzontale è costante, quindi la frazione è anche quella del tempo di volo."""
     traiettoria = volo.traiettoria
     partenza = float(volo.partenza)
     durata = float(volo.durata)
     guadagno_del_proiettile = 10.0 ** (PROIETTILE_DB / 20.0)
+    origine = np.asarray(traiettoria.origine, dtype=float)
+    arrivo = np.asarray(traiettoria.posizione(durata), dtype=float)
+    tratto = math.hypot(float(arrivo[0] - origine[0]), float(arrivo[2] - origine[2]))
+    pan_d_arrivo = float(fisica.pan_di(arrivo[0], arrivo[2]))
 
     def parametri(tempi_di_gioco, tempi_audio=None):
         gioco = np.atleast_1d(np.asarray(tempi_di_gioco, dtype=float))
         if tempi_audio is not None:
             gioco, _ = np.broadcast_arrays(gioco, np.atleast_1d(np.asarray(tempi_audio, dtype=float)))
         tempi_di_volo = np.clip(gioco - partenza, 0.0, durata)
-        frequenze, pan, guadagni = fisica.suono_di(traiettoria.posizione(tempi_di_volo))
+        posizioni = traiettoria.posizione(tempi_di_volo)
+        frequenze, _pan_dello_spazio, guadagni = fisica.suono_di(posizioni)
+        if tratto > 0.0:
+            percorsi = np.hypot(posizioni[..., 0] - origine[0], posizioni[..., 2] - origine[2])
+            pan = pan_d_arrivo * np.clip(percorsi / tratto, 0.0, 1.0)
+        else:
+            pan = np.zeros(len(tempi_di_volo))
         return np.asarray(frequenze), np.asarray(pan), np.asarray(guadagni) * guadagno_del_proiettile
 
     return parametri

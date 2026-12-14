@@ -2,6 +2,10 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.2.1] - 2026-12-14
+
+Il colpo parte sempre dal centro, come ha chiesto Gabriele: fino alla 2.2.0 il proiettile si sentiva subito nel punto del puntatore, perché la panoramica di ogni suono è l'angolo da cui lo senti stando sul cannone, e la parabola del proiettile, che parte proprio dal cannone, quell'angolo non lo cambia mai. Adesso il proiettile parte dal centro, come lo sparo, e si sposta verso il lato del tiro in linea retta, coi metri che percorre: a metà strada è a metà, e quando arriva, sul bersaglio o a terra, è esattamente nel punto dell'impatto, quello della direzione. La parabola, cioè la nota che sale e scende con l'altezza, e il volume che cala con la distanza non cambiano. Anche negli Ascolti e nell'esempio della scelta del proiettile.
+
 ## [2.2.0] - 2026-12-14
 
 La potenza ha il suo motore, come ha chiesto Gabriele: per tutta la mira la nota del puntatore salta su e giù di 45 hertz, come il battito di un motore, più lento con la potenza bassa e più svelto con quella alta, da 2 a 52 volte al secondo, 27 a metà, da dove parte la mira. Mentre muovi la potenza con Home e Fine, la nota non è quella dell'alzo ma resta a 450 hertz, così senti soltanto il motore e il volume; quando lasci il tasto torna la nota dell'alzo. Il volume segue la potenza come prima, e la direzione, l'alzo, le tacche e i capi non cambiano. I numeri li ha scelti Gabriele all'ascolto. Anche negli Ascolti, nel passo della mira, il puntatore ha il suo motore.

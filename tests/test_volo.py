@@ -29,6 +29,7 @@ from bersagli import Bersaglio, genera
 from costanti import (
     ALTEZZA_CANNONE,
     ALTEZZA_MINIMA_BERSAGLIO,
+    AZIMUT_DEL_PAN,
     CUPOLA_RAGGIO,
     CUPOLA_RAGGIO_INTERNO,
     ELEVAZIONE_MASSIMA,
@@ -827,7 +828,8 @@ def test_parametri_del_proiettile():
     tempi_di_volo = np.clip(tempi_di_gioco - PARTENZA, 0.0, esito.durata)
     attese = fisica.suono_di(traiettoria.posizione(tempi_di_volo))
     assert np.allclose(frequenze, attese[0])
-    assert np.allclose(pan, attese[1])
+    # D35: la panoramica va dal centro a quella del punto finale, in proporzione al tempo di volo.
+    assert np.allclose(pan, fisica.pan_di(*esito.punto_finale[[0, 2]]) * tempi_di_volo / esito.durata)
     assert np.allclose(guadagni, attese[2] * 10 ** (PROIETTILE_DB / 20))
     # Prima dello sparo sta nel cannone, dopo la fine resta nel punto finale.
     prima = fisica.suono_di(traiettoria.posizione(0.0))
@@ -839,6 +841,39 @@ def test_parametri_del_proiettile():
     fermo = parametri(PARTENZA + 0.5, tempi_audio)
     assert all(valori.shape == (4000,) for valori in fermo)
     assert np.all(fermo[0] == fermo[0][0])
+
+
+@pytest.mark.parametrize("azimut", [-31.0, -8.0, 0.0, 17.5, 40.0])
+def test_il_proiettile_parte_dal_centro_e_arriva_nel_punto_della_direzione(azimut):
+    """D35: il proiettile parte dal centro della panoramica, non dal punto del puntatore, e ci arriva in linea retta coi metri
+    percorsi in orizzontale: a ogni frazione del volo la stessa frazione della panoramica del punto finale, che all'impatto è
+    esattamente quella dell'effetto, e quella della direzione; la nota e il volume restano quelli dello spazio."""
+    traiettoria = fisica.Traiettoria(azimut, 50.0, 30.0)
+    esito = volo.calcola_volo(traiettoria, [], PARTENZA)
+    parametri = volo.parametri_del_proiettile(esito)
+    frazioni = np.linspace(0.0, 1.0, 101)
+    frequenze, pan, guadagni = parametri(PARTENZA + frazioni * esito.durata, np.zeros(101))
+    finale = fisica.suono_di(esito.punto_finale)
+    assert pan[0] == 0.0 and pan[-1] == pytest.approx(finale[1], abs=1e-12)
+    assert finale[1] == pytest.approx(np.clip(azimut / AZIMUT_DEL_PAN, -1.0, 1.0), abs=1e-9)
+    np.testing.assert_allclose(pan, finale[1] * frazioni, atol=1e-12)
+    posizioni = traiettoria.posizione(frazioni * esito.durata)
+    percorsi = np.hypot(posizioni[:, 0] - traiettoria.origine[0], posizioni[:, 2] - traiettoria.origine[2])
+    np.testing.assert_allclose(pan, finale[1] * percorsi / percorsi[-1], atol=1e-12)
+    spazio = fisica.suono_di(posizioni)
+    np.testing.assert_allclose(frequenze, spazio[0])
+    np.testing.assert_allclose(guadagni, spazio[2] * 10 ** (PROIETTILE_DB / 20))
+
+
+def test_il_proiettile_colpito_a_meta_strada_arriva_nel_punto_del_bersaglio():
+    """D35: col bersaglio colpito il volo finisce prima di terra, e la panoramica arriva nel punto dell'impatto proprio lì."""
+    traiettoria = fisica.Traiettoria(-22.0, 45.0, 30.0)
+    bersaglio = _fermo(traiettoria.posizione(1.2), raggio=2.0)
+    esito = volo.calcola_volo(traiettoria, [bersaglio], PARTENZA)
+    assert esito.colpito is bersaglio and esito.durata < traiettoria.tempo_a_terra()
+    _frequenze, pan, _guadagni = volo.parametri_del_proiettile(esito)(PARTENZA + np.array((0.0, esito.durata / 2, esito.durata)), np.zeros(3))
+    impatto = fisica.suono_di(esito.punto_finale)[1]
+    assert pan[0] == 0.0 and pan[1] == pytest.approx(impatto / 2, abs=1e-12) and pan[2] == pytest.approx(impatto, abs=1e-12)
 
 
 def test_parametri_del_proiettile_dopo_un_centro():
