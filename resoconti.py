@@ -1010,15 +1010,7 @@ def riga_dei_valori_della_mira(azimut, alzo, potenza, secondi=None):
     """La riga dei valori della mira manuale (D29), sopra quella della fase: la direzione in gradi, a
     sinistra o a destra, l'alzo in gradi, la potenza in percentuale, e i secondi che restano alla mira a
     tempo, o che la mira non ha tempo, nella palestra."""
-    angolo = round(abs(float(azimut)), 1)
-    if angolo == 0:
-        # Traduttori: la direzione della mira dritta davanti, nella barra di stato.
-        direzione = _("direzione davanti")
-    elif azimut < 0:
-        # Traduttori: gradi è come «12,5 gradi», sempre col decimale.
-        direzione = _("direzione {gradi} a sinistra").format(gradi=_gradi_della_barra(angolo))
-    else:
-        direzione = _("direzione {gradi} a destra").format(gradi=_gradi_della_barra(angolo))
+    direzione = _direzione_della_barra(azimut)
     if secondi is None:
         tempo = _("senza tempo")
     else:
@@ -1027,6 +1019,31 @@ def riga_dei_valori_della_mira(azimut, alzo, potenza, secondi=None):
     riga = _("{direzione}, alzo {alzo}, potenza {potenza}, {tempo}").format(direzione=direzione, alzo=_gradi_della_barra(alzo),
                                                                            potenza=testi.percento(potenza), tempo=tempo)
     return _maiuscola(riga)
+
+
+def _direzione_della_barra(azimut):
+    """La direzione della mira a parole, come «direzione 12,5 gradi a sinistra», per la barra e per la riga dello sparo."""
+    angolo = round(abs(float(azimut)), 1)
+    if angolo == 0:
+        # Traduttori: la direzione della mira dritta davanti, nella barra di stato.
+        return _("direzione davanti")
+    if azimut < 0:
+        # Traduttori: gradi è come «12,5 gradi», sempre col decimale.
+        return _("direzione {gradi} a sinistra").format(gradi=_gradi_della_barra(angolo))
+    return _("direzione {gradi} a destra").format(gradi=_gradi_della_barra(angolo))
+
+
+def sparo(tiro, azimut, alzo, potenza):
+    """
+    Il colpo appena partito, chiesto da Gabriele il 14 dicembre 2026 per la 2.5.2: «Tiro 12: direzione 12,5 gradi
+    a sinistra, alzo 45,0 gradi, potenza 63%.», coi valori com'erano nella barra all'Invio. Va nella vista col
+    cursore sopra, così quando il fuoco lascia la Mira NVDA legge questa riga, e non il resoconto di prima; resta
+    l'ultima fino al resoconto dell'impatto. Niente annuncio: la legge già NVDA, e la sintesi la ripeterebbe.
+    """
+    # Traduttori: la riga del colpo appena sparato, nella vista: «Tiro 12: direzione 12,5 gradi a sinistra, alzo 45,0 gradi, potenza 63%.».
+    testo = _("Tiro {tiro}: {direzione}, alzo {alzo}, potenza {potenza}.").format(
+        tiro=testi.intero(tiro), direzione=_direzione_della_barra(azimut), alzo=_gradi_della_barra(alzo), potenza=testi.percento(potenza))
+    return Messaggio("info", testo, "", {"tiro": tiro, "azimut": azimut, "alzo": alzo, "potenza": potenza})
 
 
 def _gradi_della_barra(x):

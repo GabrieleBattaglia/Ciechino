@@ -244,6 +244,13 @@ def porta_i_valori(banco, partita, valori):
     return fine
 
 
+def e_lo_sparo(messaggi, partita):
+    """Vero se i messaggi sono soltanto la riga dello sparo (2.5.2): «Tiro n:» e i tre valori del colpo appena partito,
+    come li diceva la barra."""
+    azimut, alzo, _velocita = parametri_del_tiro(*partita.valori)
+    return messaggi == [resoconti.sparo(partita.tiri, azimut, alzo, partita.valori[2])]
+
+
 def mira_e_spara(banco, partita, valori, invio=None):
     """Con la mira avviata, porta i tre valori dove servono con porta_i_valori e preme Invio al campione
     udibile invio, o, se è None, ATTESA_DELLO_SPARO dopo il primo tasto: così ogni mira degli aiuti che
@@ -255,7 +262,7 @@ def mira_e_spara(banco, partita, valori, invio=None):
         invio = max(inizio + ATTESA_DELLO_SPARO * FS, fine)
     assert fine <= invio
     porta_udibile_a(banco, invio)
-    assert partita.spara() == []
+    assert e_lo_sparo(partita.spara(), partita)
     assert partita.fase == "volo" and partita.valori == pytest.approx([float(valore) for valore in valori], abs=1e-9)
 
 
@@ -858,7 +865,7 @@ def test_l_invio_spara_coi_valori_dell_istante_udibile(banco, cartella_di_prova,
     porta_udibile_a(banco, inizio + 0.6 * FS)
     voci = [partita._voce_del_puntatore]
     sparo = banco.motore.prossimo_campione() + round(ANTICIPO_DELLO_SPARO * FS)
-    assert partita.spara() == []
+    assert e_lo_sparo(partita.spara(), partita)
     valori = [0.5 + 0.6 * VELOCITA_DELLA_MIRA, 0.5 - 0.6 * VELOCITA_DELLA_MIRA, 0.5]
     assert partita.fase == "volo" and partita.valori == pytest.approx(valori, abs=1e-9) and partita.tiri == 1
     assert partita.mira is None and partita.tasti_giu() == [] and partita.secondi_della_mira() is None and partita._voce_del_puntatore is None
@@ -1008,7 +1015,7 @@ def test_allo_scadere_il_colpo_parte_da_solo(banco, cartella_di_prova):
     porta_udibile_a(banco, scadenza - 1)
     assert partita.battito() == [] and partita.fase == "mira" and partita.secondi_della_mira() == pytest.approx(1 / FS)
     porta_udibile_a(banco, scadenza + 0.2 * FS)
-    assert partita.battito() == []
+    assert e_lo_sparo(partita.battito(), partita)
     assert partita.fase == "volo" and partita.valori == pytest.approx([0.5 + 0.5 * VELOCITA_DELLA_MIRA, 0.5, 0.5], abs=1e-9)
     assert partita.mira is None and partita._scadenza is None and partita.tasti_giu() == []
     conti = statistiche.dati["conti"]
@@ -1034,7 +1041,7 @@ def test_l_invio_e_i_tasti_dopo_la_scadenza_non_spostano_il_colpo(banco, cartell
     porta_udibile_a(banco, scadenza - 0.5 * FS)
     partita.muovi("direzione", 1)
     porta_udibile_a(banco, scadenza + 0.02 * FS)
-    assert partita.spara() == [] and partita.fase == "volo"
+    assert e_lo_sparo(partita.spara(), partita) and partita.fase == "volo"
     assert partita.valori == pytest.approx(alla_scadenza, abs=1e-9)
     assert statistiche.dati["conti"]["mire_scadute"] == 1
     fino_alla_risoluzione(banco, partita)
@@ -1056,7 +1063,7 @@ def test_l_invio_e_i_tasti_dopo_la_scadenza_non_spostano_il_colpo(banco, cartell
     porta_udibile_a(banco, scadenza - 0.5 * FS)
     partita.muovi("direzione", 1)
     porta_udibile_a(banco, scadenza + 0.02 * FS)
-    assert partita.muovi("alzo", 1) == [] and partita.fase == "volo"
+    assert e_lo_sparo(partita.muovi("alzo", 1), partita) and partita.fase == "volo"
     assert partita.valori == pytest.approx(alla_scadenza, abs=1e-9)
     assert statistiche.dati["conti"]["mire_scadute"] == 3 and statistiche.dati["conti"]["mire_sparate"] == 3
 
@@ -1117,7 +1124,7 @@ def test_la_pausa_nella_mira_a_tempo_conserva_i_secondi(banco, monkeypatch):
     porta_udibile_a(banco, partita._scadenza - 1)
     assert partita.battito() == [] and partita.fase == "mira"
     porta_udibile_a(banco, partita._scadenza)
-    assert partita.battito() == [] and partita.fase == "volo"
+    assert e_lo_sparo(partita.battito(), partita) and partita.fase == "volo"
     assert partita.valori == pytest.approx(fermi, abs=1e-9)
 
 
@@ -1142,7 +1149,7 @@ def test_i_secondi_della_mira_nelle_statistiche_non_contano_le_pause(banco, cart
         banco.flusso.avanza_secondi(30.0)
         partita.pausa_automatica(False)
         porta_udibile_a(banco, partita._scadenza)
-        assert partita.battito() == [] and partita.fase == "volo"
+        assert e_lo_sparo(partita.battito(), partita) and partita.fase == "volo"
         attesi = TEMPO_DELLA_MIRA_MINIMO
     else:
         partita.pausa()
@@ -1150,7 +1157,7 @@ def test_i_secondi_della_mira_nelle_statistiche_non_contano_le_pause(banco, cart
         ripresa = banco.motore.prossimo_campione()
         partita.pausa()
         porta_udibile_a(banco, ripresa + 1.0 * FS)
-        assert partita.spara() == [] and partita.fase == "volo"
+        assert e_lo_sparo(partita.spara(), partita) and partita.fase == "volo"
         attesi = 2.0
     assert statistiche.dati["conti"]["mire_sparate"] == 1
     assert statistiche.dati["somme"]["secondi_di_mira"] == pytest.approx(attesi, abs=0.1)
@@ -1193,7 +1200,7 @@ def test_il_tempo_della_mira_parte_dopo_l_avviso_della_partita_nuova(banco, cart
     assert partita.battito() == [] and partita.secondi_della_mira() == pytest.approx(totale - 2.5)
     # Allo scadere il colpo parte da solo, coi valori di quel momento.
     porta_udibile_a(banco, partita._scadenza)
-    assert partita.battito() == [] and partita.fase == "volo"
+    assert e_lo_sparo(partita.battito(), partita) and partita.fase == "volo"
     assert partita.valori == pytest.approx([0.5 + 0.5 * VELOCITA_DELLA_MIRA, 0.5, 0.5], abs=1e-9)
     assert statistiche.dati["conti"]["mire_scadute"] == 1
     assert statistiche.dati["somme"]["secondi_di_mira"] == pytest.approx((fine + totale * FS - avviata) / FS, abs=1e-3)
@@ -2199,7 +2206,7 @@ def test_righe_della_barra_in_ogni_fase(banco):
     partita.pausa()
     assert righe()[-2:] == [resoconti.riga_dei_valori_della_mira(azimut, alzo, valori[2], None), "In pausa: Ctrl+P per riprendere"]
     partita.pausa()
-    assert partita.spara() == []
+    assert e_lo_sparo(partita.spara(), partita)
     assert righe() == [*testa, "Volo"]
     partita.pausa()
     assert righe()[-1] == "In pausa: Ctrl+P per riprendere"

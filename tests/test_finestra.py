@@ -614,8 +614,12 @@ def test_il_fuoco_va_sul_controllo_mira_e_torna_alla_vista(finestra, sentiti):
     _tasto(finestra, wx.WXK_SPACE)
     assert mira.HasFocus()
     partita.fase_allo_sparo = "volo"
+    # 2.5.2: la riga dello sparo va nella vista col cursore sopra prima che il fuoco ci torni, così NVDA legge quella.
+    partita.allo_sparo = [Messaggio("info", "Tiro 4: direzione davanti, alzo 45,0 gradi, potenza 50%.")]
     _tasto(finestra, wx.WXK_RETURN)
     assert vista.HasFocus()
+    inizio = vista.GetInsertionPoint()
+    assert vista.GetRange(inizio, vista.GetLastPosition()) == "Tiro 4: direzione davanti, alzo 45,0 gradi, potenza 50%."
     # Con Esc: la partita finta torna all'ascolto.
     _tasto(finestra, wx.WXK_SPACE)
     assert mira.HasFocus()

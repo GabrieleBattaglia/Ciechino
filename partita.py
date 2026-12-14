@@ -1263,7 +1263,9 @@ class Partita:
         self.tiri += 1
         self.tiri_del_livello += 1
         self.fase = "volo"
-        return []
+        # La riga dello sparo, coi valori come li diceva la barra: è quella che NVDA legge quando il fuoco torna alla vista.
+        azimut, alzo, _velocita = fisica.parametri_del_tiro(*self.valori)
+        return [resoconti.sparo(self.tiri, azimut, alzo, self.valori[2])]
 
     def _battito_del_volo(self):
         """Il tiro si risolve quando l'impatto si è sentito: l'evento è scattato e il campione udibile

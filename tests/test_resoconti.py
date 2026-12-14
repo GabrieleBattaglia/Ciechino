@@ -23,6 +23,7 @@ import numpy as np
 import pytest
 
 import resoconti
+import testi
 from bersagli import Bersaglio
 from costanti import (
     AIUTO_MANCATO_FINO_AL_LIVELLO,
@@ -120,6 +121,15 @@ PAROLE = f"{PAROLE_SOLE}\n{SOTTO_LE_PAROLE}"
 PAROLE_ANNUNCIO = f"{PAROLE_SOLE} Precisione globale {G_DEL_MANCATO}."
 # La riga del mancato di D6 con le misure di serie, nell'ordine del sommario.
 MANCATO = "Il bersaglio più vicino è stato mancato di 2,3 metri: rispetto al suo centro il tiro è passato a destra di 13,2 metri, sotto di 2,4 metri e lungo di 1 metro."
+
+
+def test_la_riga_dello_sparo():
+    """2.5.2: allo sparo la vista dice il numero del tiro e i tre valori, nella forma della barra; niente annuncio, la legge NVDA."""
+    messaggio = resoconti.sparo(12, -12.5, 45.0, 0.63)
+    assert messaggio.tipo == "info" and messaggio.annuncio == ""
+    assert messaggio.testo == f"Tiro 12: direzione 12,5 gradi a sinistra, alzo 45,0 gradi, potenza {testi.percento(0.63)}."
+    assert resoconti.sparo(3, 0.0, 30.0, 1.0).testo == f"Tiro 3: direzione davanti, alzo 30,0 gradi, potenza {testi.percento(1.0)}."
+    assert resoconti.sparo(1, 7.0, 60.26, 0.5).testo.startswith("Tiro 1: direzione 7,0 gradi a destra, alzo 60,3 gradi, ")
 
 
 def test_resoconto_di_un_centro():

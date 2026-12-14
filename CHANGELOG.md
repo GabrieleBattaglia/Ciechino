@@ -2,6 +2,10 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.5.2] - 2026-12-14
+
+Quando parte il colpo, con Invio o allo scadere del tempo della mira, la vista scrive una riga sola, il numero del tiro e i tre valori come li diceva la barra di stato, per esempio «Tiro 12: direzione 12,5 gradi a sinistra, alzo 45,0 gradi, potenza 63%.», e il cursore ci va sopra prima che il fuoco torni alla vista. Così NVDA legge quella riga, e non più il resoconto lungo del tiro di prima, che stava sotto il cursore. La riga resta l'ultima della vista finché il proiettile non tocca terra o un bersaglio; poi arriva il resoconto del tiro, come prima. La sintesi non la ripete.
+
 ## [2.5.1] - 2026-12-14
 
 Le tre voci nuove del menu Partita hanno ciascuna il suo suono, scelto da Gabriele all'ascolto. Esporta la classifica suona la classifica che parte, come una busta spedita: tre note che salgono e vanno dal centro verso destra, poi una scivolata in alto, tutta a destra. Importa una classifica suona il suo rovescio, la classifica di un altro che arriva da sinistra e si posa al centro, quando le sue voci si fondono con la tua. Azzera le statistiche suona il contatore che torna a zero, il rovescio del suono delle statistiche: tocchi svelti che scendono da destra a sinistra e una nota grave che si ferma al centro, dopo il sì alla domanda. I suoni sono adesso 86 in tutto, in 11 gruppi.

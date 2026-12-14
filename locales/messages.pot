@@ -6,10 +6,10 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Ciechino 2.5.1\n"
+"Project-Id-Version: Ciechino 2.5.2\n"
 "Report-Msgid-Bugs-To: "
 "https://github.com/GabrieleBattaglia/Ciechino/issues\n"
-"POT-Creation-Date: 2026-12-14 12:47+0100\n"
+"POT-Creation-Date: 2026-12-14 17:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -968,7 +968,7 @@ msgstr[1] ""
 msgid "{n} metri al secondo"
 msgstr ""
 
-#: resoconti.py:143 resoconti.py:1025 testi.py:153 testi.py:158
+#: resoconti.py:143 resoconti.py:1017 testi.py:153 testi.py:158
 #, python-brace-format
 msgid "{n} secondo"
 msgid_plural "{n} secondi"
@@ -1954,60 +1954,67 @@ msgstr ""
 msgid "Volo"
 msgstr ""
 
-#. Traduttori: la direzione della mira dritta davanti, nella barra di stato.
-#: resoconti.py:1016
-msgid "direzione davanti"
-msgstr ""
-
-#. Traduttori: gradi è come «12,5 gradi», sempre col decimale.
-#: resoconti.py:1019
-#, python-brace-format
-msgid "direzione {gradi} a sinistra"
-msgstr ""
-
-#: resoconti.py:1021
-#, python-brace-format
-msgid "direzione {gradi} a destra"
-msgstr ""
-
-#: resoconti.py:1023
+#: resoconti.py:1015
 msgid "senza tempo"
 msgstr ""
 
 #. Traduttori: la riga della mira nella barra di stato: «Direzione 12,5 gradi a
 #. sinistra, alzo 45,0 gradi, potenza 63%, 24 secondi».
-#: resoconti.py:1027
+#: resoconti.py:1019
 #, python-brace-format
 msgid "{direzione}, alzo {alzo}, potenza {potenza}, {tempo}"
+msgstr ""
+
+#. Traduttori: la direzione della mira dritta davanti, nella barra di stato.
+#: resoconti.py:1029
+msgid "direzione davanti"
+msgstr ""
+
+#. Traduttori: gradi è come «12,5 gradi», sempre col decimale.
+#: resoconti.py:1032
+#, python-brace-format
+msgid "direzione {gradi} a sinistra"
+msgstr ""
+
+#: resoconti.py:1033
+#, python-brace-format
+msgid "direzione {gradi} a destra"
+msgstr ""
+
+#. Traduttori: la riga del colpo appena sparato, nella vista: «Tiro 12:
+#. direzione 12,5 gradi a sinistra, alzo 45,0 gradi, potenza 63%.».
+#: resoconti.py:1044
+#, python-brace-format
+msgid "Tiro {tiro}: {direzione}, alzo {alzo}, potenza {potenza}."
 msgstr ""
 
 #. Traduttori: un angolo con un decimale, nella barra di stato della mira, come
 #. «12,5 gradi» o «45,0 gradi».
 #. Traduttori: un angolo con i decimali, come «12,4 gradi».
-#: resoconti.py:1036 testi.py:74
+#: resoconti.py:1053 testi.py:74
 #, python-brace-format
 msgid "{n} gradi"
 msgstr ""
 
 #. Traduttori: punti è come «1.230 punti».
-#: resoconti.py:1050
+#: resoconti.py:1067
 #, python-brace-format
 msgid "Livello {livello}, {punti}"
 msgstr ""
 
 #. Traduttori: riserva, centri e su sono numeri: «Riserva 8, centri 4 su 10».
-#: resoconti.py:1052
+#: resoconti.py:1069
 #, python-brace-format
 msgid "Riserva {riserva}, centri {centri} su {su}"
 msgstr ""
 
 #. Traduttori: n è il numero dei bersagli normali.
-#: resoconti.py:1057
+#: resoconti.py:1074
 #, python-brace-format
 msgid "Bersagli in volo: {n} e il bonus"
 msgstr ""
 
-#: resoconti.py:1059
+#: resoconti.py:1076
 #, python-brace-format
 msgid "Bersagli in volo: {n}"
 msgstr ""
