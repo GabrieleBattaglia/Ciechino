@@ -4,7 +4,8 @@ il puntatore che porta i tre valori, le tacche e il tick del tempo, misurati sul
 Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, UltraCode).
 Nasce il 2026-11-19 con la 0.1.0; dalla 2.0.0 prova i suoni della mira manuale di D29, e non più il buffer
 delle scivolate, coi suoi bip e le sue tacche; dalla 2.0.1 il puntatore di D31, parametri_del_puntatore e
-pan_della_direzione, al posto della voce di ogni valore, con tacca_mono, tacca_dell_asse e tick_del_tempo.
+pan_della_direzione, al posto della voce di ogni valore, con tacca_mono, tacca_dell_asse e tick_del_tempo; dalla 2.2.0
+il motore della potenza di D34, motore_della_potenza.
 """
 
 import numpy as np
@@ -15,6 +16,9 @@ from costanti import (
     ALZO_FREQUENZE,
     DURATA_DELLA_SCALA,
     FS,
+    MOTORE_LFO_HZ,
+    MOTORE_NOTA_HZ,
+    MOTORE_PROFONDITA_HZ,
     PARAMETRI,
     PARTENZA_DELLA_MIRA,
     POTENZA_DB_MINIMO,
@@ -234,6 +238,48 @@ def test_i_valori_del_puntatore_fuori_scala_e_insieme():
     np.testing.assert_allclose(pan, 2.0 * insieme - 1.0)
     np.testing.assert_allclose(sintesi.lineare_in_db(guadagni), PUNTATORE_DB + POTENZA_DB_MINIMO * (1.0 - insieme), atol=1e-9)
     np.testing.assert_allclose(frequenze, np.sqrt(ALZO_FREQUENZE[0] * ALZO_FREQUENZE[1]))
+
+
+def _giri_dell_lfo(frequenze, note):
+    """Quanti giri interi dell'onda quadra ci sono nelle frequenze del motore: uno a ogni salto in su."""
+    su = (np.asarray(frequenze) > np.asarray(note)).astype(int)
+    return int(np.count_nonzero(np.diff(su) == 1))
+
+
+@pytest.mark.parametrize("potenza", [0.0, 0.5, 1.0])
+def test_il_motore_della_potenza_salta_alla_velocita_della_potenza(potenza):
+    """D34: la nota salta fra MOTORE_PROFONDITA_HZ sotto e sopra, mezzo giro in su e mezzo in giù, e i giri al secondo
+    vanno da MOTORE_LFO_HZ[0] a MOTORE_LFO_HZ[1] con la potenza, 27 a metà; la prima metà del giro è in su."""
+    note = np.full(FS * 2, 600.0)
+    frequenze, fase = sintesi.motore_della_potenza(note, potenza, False, 0.0)
+    np.testing.assert_allclose(np.abs(frequenze - note), MOTORE_PROFONDITA_HZ)
+    assert frequenze[0] == 600.0 + MOTORE_PROFONDITA_HZ
+    velocita = MOTORE_LFO_HZ[0] + (MOTORE_LFO_HZ[1] - MOTORE_LFO_HZ[0]) * potenza
+    assert abs(_giri_dell_lfo(frequenze, note) - 2 * velocita) <= 1
+    scarto = abs(fase - (2 * velocita) % 1.0)
+    assert min(scarto, 1.0 - scarto) < 1e-6
+    np.testing.assert_allclose(np.mean(frequenze > note), 0.5, atol=0.02)
+    assert MOTORE_LFO_HZ == (2.0, 52.0) and MOTORE_PROFONDITA_HZ == 45.0 and MOTORE_NOTA_HZ == 450.0
+
+
+def test_il_motore_della_potenza_continua_da_un_blocco_all_altro():
+    """D34: un blocco dopo l'altro, con la fase che passa dal primo al secondo, l'onda è quella di un blocco solo; e con la
+    potenza in moto la nota è MOTORE_NOTA_HZ, qualunque sia quella data."""
+    note = np.linspace(150.0, 2400.0, 3000)
+    potenza = np.linspace(0.0, 1.0, 3000)
+    in_moto = np.arange(3000) % 700 < 300
+    intero, fase = sintesi.motore_della_potenza(note, potenza, in_moto, 0.25)
+    primo, mezza = sintesi.motore_della_potenza(note[:1234], potenza[:1234], in_moto[:1234], 0.25)
+    secondo, fine = sintesi.motore_della_potenza(note[1234:], potenza[1234:], in_moto[1234:], mezza)
+    np.testing.assert_array_equal(np.concatenate((primo, secondo)), intero)
+    assert fine == pytest.approx(fase)
+    np.testing.assert_allclose(np.abs(intero[in_moto] - MOTORE_NOTA_HZ), MOTORE_PROFONDITA_HZ)
+    np.testing.assert_allclose(np.abs(intero[~in_moto] - note[~in_moto]), MOTORE_PROFONDITA_HZ)
+    # Un blocco vuoto non cambia la fase; la potenza oltre i capi vale il capo.
+    vuoto, ferma = sintesi.motore_della_potenza(np.zeros(0), 0.5, False, 1.75)
+    assert vuoto.shape == (0,) and ferma == 0.75
+    oltre = sintesi.motore_della_potenza(np.full(FS, 600.0), 3.0, False, 0.0)[0]
+    np.testing.assert_array_equal(oltre, sintesi.motore_della_potenza(np.full(FS, 600.0), 1.0, False, 0.0)[0])
 
 
 def _scala(parametro):

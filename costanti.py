@@ -107,6 +107,17 @@ PUNTATORE_DB = -9.0
 PUNTATORE_FERMO_DB = -18.0
 ALZO_FREQUENZE = (150.0, 2400.0)
 POTENZA_DB_MINIMO = -20.0
+# Il motore della potenza (D34, dalla 2.2.0; Gabriele il 14 dicembre 2026: «Quello che vorrei applicare
+# sarebbe un effetto motore al suono che indica la potenza del tiro.»): un LFO a onda quadra fa saltare
+# la nota del puntatore fra MOTORE_PROFONDITA_HZ hertz sotto e altrettanti sopra, per tutta la mira; la sua
+# velocità segue la potenza, da MOTORE_LFO_HZ[0] hertz al minimo a MOTORE_LFO_HZ[1] al massimo, lineare,
+# 27 a metà, da dove parte la mira. Mentre la potenza si muove, con Home o Fine, la nota non è quella
+# dell'alzo ma MOTORE_NOTA_HZ, e il volume segue la potenza come sempre; lasciato il tasto torna l'alzo.
+# I valori sono quelli che Gabriele ha scelto all'ascolto: la prima prova, a 20 hertz di profondità, da 4 a
+# 54 hertz e sulla nota dell'alzo a metà, 600 hertz, l'ha portata a questi; «Ora è perfetto.»
+MOTORE_LFO_HZ = (2.0, 52.0)
+MOTORE_PROFONDITA_HZ = 45.0
+MOTORE_NOTA_HZ = 450.0
 # Le tacche: ogni valore ne suona una a ogni decimo della scala che attraversa, in tutte e due le
 # direzioni, piccolissimi bip che salgono di frequenza dal primo decimo al nono, nella forma TACCA_FORMA
 # del suo valore e dal punto del puntatore, con la panoramica della direzione di quell'istante. Ai capi,

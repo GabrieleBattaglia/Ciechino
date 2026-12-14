@@ -327,6 +327,26 @@ def _collezione_vera():
         return json.load(file)
 
 
+def test_il_trofeo_di_ogni_livello():
+    """D34: ogni livello raggiunto ha il suo trofeo, dal secondo al quattordicesimo, che vale anche per quelli più alti; il
+    primo non si raggiunge mai, e vale il secondo."""
+    assert [suoni.evento_del_livello(n) for n in range(1, 18)] == ["livello_2", *(f"livello_{n}" for n in range(2, 15)), "livello_14",
+                                                                "livello_14", "livello_14"]
+    assert suoni.LIVELLO_DELL_ULTIMO_TROFEO == 14
+    trofei = [EVENTI[f"livello_{n}"] for n in range(2, 15)]
+    assert len(set(trofei)) == len(trofei) and all(nome.startswith("pokermachine_trofeo_") for nome in trofei)
+
+
+def test_i_trofei_dei_primati_in_fila_dal_piu_facile():
+    """D34: i primati battuti suonano tutti, dal più facile da battere al più difficile, qualunque sia l'ordine in cui
+    arrivano; uno senza evento non suona."""
+    assert suoni.eventi_dei_primati(["punteggio", "serie", "sconosciuto", "partita_piu_lunga"]) == [
+        "primato_partita_piu_lunga", "primato_serie", "primato_punteggio"]
+    assert suoni.eventi_dei_primati([]) == []
+    gruppo = next(gruppo for _titolo, gruppo in suoni.GRUPPI if "primato_punteggio" in gruppo)
+    assert next(iter(gruppo)) == "primato_partita_piu_lunga" and list(gruppo)[-1] == "primato_punteggio" and len(gruppo) == 11
+
+
 def test_ogni_preset_degli_eventi_e_nella_collezione_vera():
     collezione = _collezione_vera()
     mancano = sorted(preset for preset in set(EVENTI.values()) if preset not in collezione)

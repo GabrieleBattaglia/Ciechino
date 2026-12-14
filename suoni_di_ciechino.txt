@@ -1,4 +1,4 @@
-I suoni di Ciechino e i loro preset nella collezione di GBUtils, da ritoccare con Acu_Maker: 60 suoni in 10 gruppi.
+I suoni di Ciechino e i loro preset nella collezione di GBUtils, da ritoccare con Acu_Maker: 83 suoni in 11 gruppi.
 Ogni riga dice l'azione che fa suonare il preset e, dopo i due punti, il suo nome. Il file lo scrive strumenti/elenco_suoni.py dalle tabelle di suoni.py: non va modificato a mano.
 La partita, l'inizio e la fine, 5 suoni.
 Comincia una partita nuova, con lo spazio quando nessuna partita è in corso, con Ctrl+N o con Nuova partita del menu Partita: ciechino_nuova_partita.
@@ -15,10 +15,34 @@ Invio, nella mira, fa partire il colpo dal cannone, o lo fa partire da solo lo s
 Il proiettile colpisce un bersaglio, e il suono viene dal punto dell'impatto: ciechino_colpito.
 Il proiettile colpisce un bersaglio bonus, e il suono viene dal punto dell'impatto: ciechino_colpito_bonus.
 Il proiettile arriva a terra senza aver colpito niente, e il suono viene dal punto dove cade: ciechino_a_terra.
-I livelli e i bersagli bonus, 3 suoni.
-I centri del livello sono fatti: si sale di livello, con altri colpi nella riserva e bersagli nuovi: ciechino_livello_su.
+I livelli e i bersagli bonus, 15 suoni.
+I centri del livello sono fatti: si sale al livello 2, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_cento_ottime.
+I centri del livello sono fatti: si sale al livello 3, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_colore_quadri.
+I centri del livello sono fatti: si sale al livello 4, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_colore_picche.
+I centri del livello sono fatti: si sale al livello 5, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_colore_fiori.
+I centri del livello sono fatti: si sale al livello 6, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_colore_cuori.
+I centri del livello sono fatti: si sale al livello 7, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_tris_gemello.
+I centri del livello sono fatti: si sale al livello 8, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_fiches_1000.
+I centri del livello sono fatti: si sale al livello 9, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_fiches_10000.
+I centri del livello sono fatti: si sale al livello 10, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_fiches_100000.
+I centri del livello sono fatti: si sale al livello 11, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_killer_5.
+I centri del livello sono fatti: si sale al livello 12, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_montepremi.
+I centri del livello sono fatti: si sale al livello 13, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_rimonta.
+I centri del livello sono fatti: si sale al livello 14, o a uno più alto, con altri colpi nella riserva e bersagli nuovi: pokermachine_trofeo_killer_9.
 Compare un bersaglio bonus, che attraversa lo spazio dei bersagli e poi esce: ciechino_bonus_appare.
 Il bersaglio bonus esce dallo spazio dei bersagli senza essere stato colpito: ciechino_bonus_uscito.
+I primati, 11 suoni.
+A partita finita, il primato della partita più lunga: pokermachine_trofeo_serie_500.
+A partita finita, il primato di più centri in una partita: pokermachine_trofeo_dieci_pagate.
+Un centro batte il primato della serie più lunga di centri consecutivi, una volta per partita: pokermachine_trofeo_cinque_raddoppi.
+Un tiro a vuoto batte il primato del tiro a vuoto passato più vicino al centro di un bersaglio: pokermachine_record_mani.
+Un tiro batte il primato della precisione globale migliore in un tiro: pokermachine_trofeo_tre_scudi.
+Un centro batte il primato di più punti in un tiro: pokermachine_record_vincita.
+A partita finita, il primato della precisione globale media migliore in una partita: pokermachine_trofeo_tutti_i_punteggi.
+Un tiro batte il primato del tiro passato più vicino al centro di un bersaglio: pokermachine_trofeo_poker_assi.
+Un centro batte il primato del centro più preciso: pokermachine_trofeo_tutto_vinto.
+A partita finita, il primato del livello più alto raggiunto: pokermachine_trofeo_serie_1000.
+A partita finita, il primato del punteggio più alto in una partita: pokermachine_trofeo_fiches_1000000.
 La pausa e lo spazio a vuoto, 3 suoni.
 La partita va in pausa, con Ctrl+P o con Pausa del menu Partita, anche durante la mira, nei livelli della palestra; la pausa automatica non suona: ciechino_pausa.
 La partita riprende dalla pausa, con Ctrl+P o con Pausa del menu Partita; la ripresa automatica non suona: ciechino_ripresa.

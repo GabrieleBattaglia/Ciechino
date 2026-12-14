@@ -2,6 +2,12 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.2.0] - 2026-12-14
+
+La potenza ha il suo motore, come ha chiesto Gabriele: per tutta la mira la nota del puntatore salta su e giù di 45 hertz, come il battito di un motore, più lento con la potenza bassa e più svelto con quella alta, da 2 a 52 volte al secondo, 27 a metà, da dove parte la mira. Mentre muovi la potenza con Home e Fine, la nota non è quella dell'alzo ma resta a 450 hertz, così senti soltanto il motore e il volume; quando lasci il tasto torna la nota dell'alzo. Il volume segue la potenza come prima, e la direzione, l'alzo, le tacche e i capi non cambiano. I numeri li ha scelti Gabriele all'ascolto. Anche negli Ascolti, nel passo della mira, il puntatore ha il suo motore.
+
+I livelli e i primati suonano adesso i trofei di PokerMachine, i premi più belli della collezione dei suoni, scelti da Gabriele all'ascolto. Ogni livello raggiunto ha il suo, dal secondo al quattordicesimo, sempre più grande salendo, e dal quattordicesimo in su suona l'ultimo; fino alla 2.1.0 tutti i livelli avevano lo stesso suono. Ogni primato battuto ha il suo trofeo, più grande per i primati più difficili da battere, dalla partita più lunga fino al punteggio più alto; quando un tiro, o la fine della partita, ne batte più d'uno, i trofei suonano tutti, in fila, dal più facile al più difficile. Nella partita abbandonata il resoconto dice i primati battuti, ma i trofei non suonano. I suoni sono adesso 83 in tutto, in 11 gruppi.
+
 ## [2.1.0] - 2026-11-24
 
 L'installatore si chiama Ciechino-Setup.exe, senza il numero della versione, chiesto da Gabriele il 2 dicembre 2026: il link all'ultima release resta lo stesso a ogni versione.

@@ -821,8 +821,10 @@ def test_una_partita_intera_nella_finestra_vera(app_wx, preset_finti, messaggi_w
             "partite_col_seno": 1, "attese_della_palestra": tiri - 1, "mire_sparate": tiri, "tasti_della_mira": tavolo.pressioni}
         # Il valore che arriva al capo della scala suona fine_scala: tre volte per ogni tiro a vuoto, coi tre valori al minimo.
         assert statistiche["suoni"] == {"nuova_partita": 1, "mira_avviata": tiri, "fine_scala": 3 * riserva, "sparo": tiri, "colpito": CENTRI_PER_LIVELLO,
-                                        "a_terra": riserva, "livello_su": 1, "non_ora": 1, "pausa": 1, "ripresa": 1, "ultimo_colpo": 1,
-                                        "partita_finita": 1, "in_classifica": 1, "confermato": 1}
+                                        "a_terra": riserva, "livello_2": 1, "non_ora": 1, "pausa": 1, "ripresa": 1, "ultimo_colpo": 1,
+                                        "partita_finita": 1, "in_classifica": 1, "confermato": 1,
+                                        # Da D34 il primato battuto suona il suo trofeo: nella prima partita delle statistiche, soltanto la serie.
+                                        "primato_serie": 1}
         # In palestra la mira non ha tempo, e nessuna è scaduta; i secondi di mira sono quelli dei tasti, dall'avvio all'Invio.
         assert statistiche["somme"]["secondi_di_mira"] > 0
         for parametro in PARAMETRI:
@@ -1405,7 +1407,7 @@ def test_il_livello_nuovo_e_il_bonus_suonano_in_fila(app_wx, preset_finti, messa
         nuovi = _volo(tavolo)
         assert partita.livello == costanti.LIVELLO_DEI_BONUS and partita.bonus is not None
         assert [m.tipo for m in nuovi] == ["resoconto", "livello", "bonus"]
-        livello, bonus = tavolo.voce("livello_su"), tavolo.voce("bonus_appare")
+        livello, bonus = tavolo.voce(suoni.evento_del_livello(costanti.LIVELLO_DEI_BONUS)), tavolo.voce("bonus_appare")
         assert bonus.inizio == livello.inizio + LUNGHEZZA_FINTA + round(modulo_partita.STACCO_FRA_GLI_AVVISI * motore.fs)
         assert partita._fine_degli_avvisi == bonus.inizio + LUNGHEZZA_FINTA + round(modulo_partita.STACCO_FRA_GLI_AVVISI * motore.fs)
         assert voce_finta[-2:] == [nuovi[1].annuncio, nuovi[2].annuncio]

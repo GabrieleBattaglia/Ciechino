@@ -58,6 +58,8 @@ from costanti import (
     FS,
     METRI_PER_OTTAVA,
     MOLTIPLICATORE_BONUS,
+    MOTORE_NOTA_HZ,
+    MOTORE_PROFONDITA_HZ,
     PARAMETRI,
     PARTENZA_DELLA_MIRA,
     POTENZA_DB_MINIMO,
@@ -581,12 +583,16 @@ def test_la_mira_manuale_come_in_partita_con_le_corse_le_tacche_e_i_capi(finto, 
             for istante in (2 * SFUMATURA_STOP, secondi / 2, secondi - 2 * SFUMATURA_STOP):
                 ottenuti = _parametri(voce, (dal - via) / fs + istante)
                 attesi = _puntatore_con(parametro, da + verso * VELOCITA_DELLA_MIRA * istante)
-                assert all(np.allclose(x, y) for x, y in zip(ottenuti, attesi, strict=True)), (parametro, da, a, istante)
+                assert np.allclose(ottenuti[1], attesi[1]) and np.allclose(ottenuti[2], attesi[2]), (parametro, da, a, istante)
+                # Il motore della potenza (D34): la nota salta di MOTORE_PROFONDITA_HZ, e con la potenza che corre è MOTORE_NOTA_HZ.
+                centro = MOTORE_NOTA_HZ if parametro == "potenza" else attesi[0]
+                assert np.allclose(np.abs(ottenuti[0] - centro), MOTORE_PROFONDITA_HZ), (parametro, da, a, istante)
         # Fra le due corse il valore resta dove la prima l'ha lasciato, e il puntatore suona PUNTATORE_FERMO_DB più piano.
         (_dal, al, _da, a), _seconda = corse
         frequenze, pan, guadagni = _parametri(voce, (al - via) / fs + (CAMPIONI_FINTI + pausa) / (2 * fs))
         attesi = _puntatore_con(parametro, a)
-        assert np.allclose(frequenze, attesi[0]) and np.allclose(pan, attesi[1]) and np.allclose(guadagni, attesi[2] * fermo), parametro
+        assert np.allclose(np.abs(frequenze - attesi[0]), MOTORE_PROFONDITA_HZ) and np.allclose(pan, attesi[1])
+        assert np.allclose(guadagni, attesi[2] * fermo), parametro
         puntatori[parametro] = (voce, via, corse)
     assert next(voci, None) is None
     assert ascolto.eventi == eventi and ascolto.fine == campione - pausa

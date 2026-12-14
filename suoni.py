@@ -8,8 +8,8 @@ un'onda quadra, salvo donazione per l'invito al caffè, come in tutto il parco; 
 suonano spesso, cioè la mira avviata, il capo della scala nella mira, F5 e F7, sono brevi e morbidi; lo sparo, il
 bersaglio colpito, il bonus colpito e il colpo a terra sono fatti soprattutto di rumore, come vuole
 idee.txt; gli esiti diversi si riconoscono a orecchio.
-I preset sono tutti nuovi, col prefisso ciechino_, salvo donazione, e portano la firma ciechino nel
-campo usato_da (decisione D10): li aggiunge e li firma strumenti/crea_preset.py, che tiene la
+I preset sono tutti nuovi, col prefisso ciechino_, salvo donazione e, da D34, i trofei di PokerMachine dei
+livelli e dei primati, e portano la firma ciechino nel campo usato_da (decisione D10): li aggiunge e li firma strumenti/crea_preset.py, che tiene la
 tabella dei loro score e le loro descrizioni, e li controlla.
 GRUPPI, EVENTI e AZIONI sono le tabelle: i gruppi per l'elenco dei suoni, la mappa da evento a
 preset, e l'azione che fa suonare ogni evento, detta a parole e tradotta. L'elenco dei suoni per
@@ -63,9 +63,41 @@ GRUPPI = [
         "a_terra": "ciechino_a_terra",
     }),
     (_("I livelli e i bersagli bonus"), {
-        "livello_su": "ciechino_livello_su",
+        # Da D34, la 2.2.0, ogni livello raggiunto ha il suo trofeo, preso dai premi di PokerMachine, sempre più
+        # grande salendo: i quattro Colore salgono re, fa, sol e do dal livello 3 al 6, le tre cascate di monete vanno
+        # dall'8 al 10, e dal 14 in su suona l'ultimo. Gabriele il 14 dicembre 2026: «vorrei che al superamento dei
+        # primati, inclusi i livelli, tu usassi i preset audio firmati da pokermachine quando si conquistano dei premi».
+        # Fino alla 2.1.0 tutti i livelli avevano lo stesso suono, ciechino_livello_su, che resta nella collezione.
+        "livello_2": "pokermachine_trofeo_cento_ottime",
+        "livello_3": "pokermachine_trofeo_colore_quadri",
+        "livello_4": "pokermachine_trofeo_colore_picche",
+        "livello_5": "pokermachine_trofeo_colore_fiori",
+        "livello_6": "pokermachine_trofeo_colore_cuori",
+        "livello_7": "pokermachine_trofeo_tris_gemello",
+        "livello_8": "pokermachine_trofeo_fiches_1000",
+        "livello_9": "pokermachine_trofeo_fiches_10000",
+        "livello_10": "pokermachine_trofeo_fiches_100000",
+        "livello_11": "pokermachine_trofeo_killer_5",
+        "livello_12": "pokermachine_trofeo_montepremi",
+        "livello_13": "pokermachine_trofeo_rimonta",
+        "livello_14": "pokermachine_trofeo_killer_9",
         "bonus_appare": "ciechino_bonus_appare",
         "bonus_uscito": "ciechino_bonus_uscito",
+    }),
+    # I primati battuti (D34), ciascuno col suo trofeo di PokerMachine, dal più facile da battere al più difficile:
+    # quando un tiro, o la fine della partita, ne batte più d'uno, suonano tutti, in fila, in quest'ordine.
+    (_("I primati"), {
+        "primato_partita_piu_lunga": "pokermachine_trofeo_serie_500",
+        "primato_centri_in_una_partita": "pokermachine_trofeo_dieci_pagate",
+        "primato_serie": "pokermachine_trofeo_cinque_raddoppi",
+        "primato_mancato": "pokermachine_record_mani",
+        "primato_precisione_globale": "pokermachine_trofeo_tre_scudi",
+        "primato_punti_in_un_tiro": "pokermachine_record_vincita",
+        "primato_precisione_globale_media": "pokermachine_trofeo_tutti_i_punteggi",
+        "primato_vicino": "pokermachine_trofeo_poker_assi",
+        "primato_precisione": "pokermachine_trofeo_tutto_vinto",
+        "primato_livello": "pokermachine_trofeo_serie_1000",
+        "primato_punteggio": "pokermachine_trofeo_fiches_1000000",
     }),
     (_("La pausa e lo spazio a vuoto"), {
         "pausa": "ciechino_pausa",
@@ -156,12 +188,36 @@ AZIONI = {
     "colpito": _("il proiettile colpisce un bersaglio, e il suono viene dal punto dell'impatto"),
     "colpito_bonus": _("il proiettile colpisce un bersaglio bonus, e il suono viene dal punto dell'impatto"),
     "a_terra": _("il proiettile arriva a terra senza aver colpito niente, e il suono viene dal punto dove cade"),
-    "livello_su": _("i centri del livello sono fatti: si sale di livello, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_2": _("i centri del livello sono fatti: si sale al livello 2, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_3": _("i centri del livello sono fatti: si sale al livello 3, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_4": _("i centri del livello sono fatti: si sale al livello 4, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_5": _("i centri del livello sono fatti: si sale al livello 5, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_6": _("i centri del livello sono fatti: si sale al livello 6, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_7": _("i centri del livello sono fatti: si sale al livello 7, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_8": _("i centri del livello sono fatti: si sale al livello 8, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_9": _("i centri del livello sono fatti: si sale al livello 9, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_10": _("i centri del livello sono fatti: si sale al livello 10, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_11": _("i centri del livello sono fatti: si sale al livello 11, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_12": _("i centri del livello sono fatti: si sale al livello 12, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_13": _("i centri del livello sono fatti: si sale al livello 13, con altri colpi nella riserva e bersagli nuovi"),
+    "livello_14": _("i centri del livello sono fatti: si sale al livello 14, o a uno più alto, con altri colpi nella riserva e "
+                    "bersagli nuovi"),
     "bonus_appare": _("compare un bersaglio bonus, che attraversa lo spazio dei bersagli e poi esce"),
     "bonus_uscito": _("il bersaglio bonus esce dallo spazio dei bersagli senza essere stato colpito"),
     # La pausa automatica, quella di un dialogo o di un menu aperto o di un'altra finestra, non ha suoni
     # (D14): le due azioni lo dicono, perché chi ritocca i suoni non li cerchi lì. La pausa di Ctrl+P c'è
     # soltanto nei livelli della palestra (D22), e altrove Ctrl+P suona il non ora.
+    "primato_partita_piu_lunga": _("a partita finita, il primato della partita più lunga"),
+    "primato_centri_in_una_partita": _("a partita finita, il primato di più centri in una partita"),
+    "primato_serie": _("un centro batte il primato della serie più lunga di centri consecutivi, una volta per partita"),
+    "primato_mancato": _("un tiro a vuoto batte il primato del tiro a vuoto passato più vicino al centro di un bersaglio"),
+    "primato_precisione_globale": _("un tiro batte il primato della precisione globale migliore in un tiro"),
+    "primato_punti_in_un_tiro": _("un centro batte il primato di più punti in un tiro"),
+    "primato_precisione_globale_media": _("a partita finita, il primato della precisione globale media migliore in una partita"),
+    "primato_vicino": _("un tiro batte il primato del tiro passato più vicino al centro di un bersaglio"),
+    "primato_precisione": _("un centro batte il primato del centro più preciso"),
+    "primato_livello": _("a partita finita, il primato del livello più alto raggiunto"),
+    "primato_punteggio": _("a partita finita, il primato del punteggio più alto in una partita"),
     "pausa": _("la partita va in pausa, con Ctrl+P o con Pausa del menu Partita, anche durante la mira, nei livelli della palestra; la pausa "
                "automatica non suona"),
     "ripresa": _("la partita riprende dalla pausa, con Ctrl+P o con Pausa del menu Partita; la ripresa automatica non suona"),
@@ -213,6 +269,23 @@ AZIONI = {
     "vai_alla_barra": _("F7, il fuoco va nella barra di stato"),
     "vai_alla_mira": _("F6, durante la mira, il fuoco torna sul controllo Mira"),
 }
+
+# Il livello più alto che ha un trofeo suo (D34): dal suo in su suona il suo.
+LIVELLO_DELL_ULTIMO_TROFEO = 14
+
+
+def evento_del_livello(livello):
+    """L'evento del livello raggiunto, col suo trofeo (D34): livello_2 per il secondo, fino a
+    LIVELLO_DELL_ULTIMO_TROFEO, che vale anche per quelli più alti."""
+    return f"livello_{min(max(2, int(livello)), LIVELLO_DELL_ULTIMO_TROFEO)}"
+
+
+def eventi_dei_primati(chiavi):
+    """Gli eventi dei primati battuti (D34), nell'ordine del loro gruppo, dal più facile al più difficile: i trofei che
+    suonano in fila. Un primato senza evento non suona."""
+    chiesti = {f"primato_{chiave}" for chiave in chiavi}
+    return [evento for evento in EVENTI if evento in chiesti]
+
 
 # I buffer dei preset già sintetizzati, per nome: la sintesi di un rumore o di un'onda sovracampionata
 # costa qualche millesimo, troppo per farla a ogni sparo o dentro un evento programmato del motore.

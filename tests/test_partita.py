@@ -58,6 +58,8 @@ from costanti import (
     LIVELLO_DEI_BONUS,
     LIVELLO_DEI_MOBILI,
     MOLTIPLICATORE_BONUS,
+    MOTORE_NOTA_HZ,
+    MOTORE_PROFONDITA_HZ,
     PALESTRA_FINO_AL_LIVELLO,
     PARAMETRI,
     PARTENZA_DELLA_MIRA,
@@ -86,7 +88,7 @@ from costanti import (
 from fisica import MEZZO_DELLA_CUPOLA, Traiettoria, distanza_dal_punto_piu_lontano, parametri_del_tiro, soluzione
 from motore_audio import VoceTono
 from partita import Messaggio, Partita, punti_del_centro, tempo_della_mira
-from sintesi import db_in_lineare, parametri_del_puntatore, tacca_mono, tick_del_tempo
+from sintesi import db_in_lineare, motore_della_potenza, parametri_del_puntatore, tacca_mono, tick_del_tempo
 from statistiche import Statistiche
 from suoni import Suoni
 from volo import calcola_volo
@@ -773,7 +775,8 @@ def test_il_puntatore_si_accende_con_la_mira_e_alla_ripresa(banco):
     campioni = banco.motore.prossimo_campione() + np.arange(banco.motore.blocco)
     frequenze, pan, guadagni = voce.parametri(None, campioni / FS)
     attese, attesi, pieni, in_moto = suono_del_puntatore(partita, campioni)
-    np.testing.assert_allclose(frequenze, attese)
+    # La nota dell'alzo col motore della potenza di D34, dalla fase zero: la voce è appena nata.
+    np.testing.assert_allclose(frequenze, motore_della_potenza(attese, PARTENZA_DELLA_MIRA, False, 0.0)[0])
     np.testing.assert_allclose(pan, attesi)
     assert not in_moto.any()
     np.testing.assert_allclose(20.0 * np.log10(guadagni / pieni), PUNTATORE_FERMO_DB)
@@ -789,6 +792,37 @@ def test_il_puntatore_si_accende_con_la_mira_e_alla_ripresa(banco):
     partita.annulla_mira()
     banco.flusso.avanza(4)
     assert partita._voce_del_puntatore is None and ripresa.finita
+
+
+def test_il_puntatore_porta_il_motore_della_potenza(banco):
+    """D34: per tutta la mira la nota del puntatore salta col motore della potenza, sulla nota dell'alzo coi valori fermi o con
+    l'alzo che si muove, e su MOTORE_NOTA_HZ mentre si muove la potenza, col volume che la segue; la fase dell'onda quadra
+    passa da un blocco al seguente."""
+    partita = banco.partita()
+    partita.nuova()
+    partita.spazio()
+    voce = partita._voce_del_puntatore
+    blocco = banco.motore.blocco
+    inizio = banco.motore.prossimo_campione()
+    potenza = partita.mira.assi["potenza"]
+    fase = 0.0
+    for numero in range(40):
+        if numero == 10:
+            potenza.stato = (PARTENZA_DELLA_MIRA, 1, (inizio + 10 * blocco) / FS)
+        if numero == 20:
+            tempo = (inizio + 20 * blocco) / FS
+            potenza.stato = (potenza.valore(tempo), 0, tempo)
+        tempi = (inizio + numero * blocco + np.arange(blocco)) / FS
+        frequenze, _pan, _guadagni = voce.parametri(None, tempi)
+        note, _pan, pieni, _in_moto = modulo_partita._suono_del_puntatore(assi_della_mira(partita), tempi)
+        attese, fase = motore_della_potenza(note, potenza.valore(tempi), potenza.in_moto(tempi), fase)
+        np.testing.assert_array_equal(frequenze, attese)
+        centro = MOTORE_NOTA_HZ if 10 <= numero < 20 else note
+        np.testing.assert_allclose(np.abs(frequenze - centro), MOTORE_PROFONDITA_HZ)
+    # Dopo la corsa la potenza è più alta, e il puntatore più forte di prima, sulla nota dell'alzo.
+    assert potenza.valore(tempi[-1]) > PARTENZA_DELLA_MIRA
+    np.testing.assert_allclose(note, parametri_del_puntatore(PARTENZA_DELLA_MIRA, PARTENZA_DELLA_MIRA, PARTENZA_DELLA_MIRA)[0][0])
+    assert pieni[-1] > parametri_del_puntatore(PARTENZA_DELLA_MIRA, PARTENZA_DELLA_MIRA, PARTENZA_DELLA_MIRA)[2][0]
 
 
 def test_lo_spazio_nella_mira_suona_non_ora(banco):
@@ -1172,7 +1206,7 @@ def test_il_tempo_della_mira_non_copre_la_fanfara_del_livello(banco, monkeypatch
     fine della fanfara, stacco compreso, e fino a lì i secondi restano tutti."""
     fanfara = np.full((round(1.5 * FS), 2), AMPIEZZA_FINTA, dtype=np.float32)
     corto = np.full((LUNGHEZZA_FINTA, 2), AMPIEZZA_FINTA, dtype=np.float32)
-    monkeypatch.setattr(suoni, "_rendi_preset", lambda nome: fanfara if nome == suoni.EVENTI["livello_su"] else corto)
+    monkeypatch.setattr(suoni, "_rendi_preset", lambda nome: fanfara if nome == suoni.EVENTI[suoni.evento_del_livello(PALESTRA_FINO_AL_LIVELLO + 2)] else corto)
     monkeypatch.setattr(modulo_partita, "PROBABILITA_BONUS", 0.0)
     suonate = spia_del_motore(monkeypatch, banco.motore)
     stacco = round(modulo_partita.STACCO_FRA_GLI_AVVISI * FS)
@@ -1433,7 +1467,8 @@ def test_il_livello_sale_dopo_i_centri(banco):
     assert partita.centri == CENTRI_PER_LIVELLO and partita.centri_del_livello == 0 and partita.tiri == CENTRI_PER_LIVELLO + 1
     assert [m.tipo for m in messaggi][:2] == ["resoconto", "livello"]
     assert messaggi[1].annuncio == f"Livello 2, riserva {riserva}."
-    assert banco.contati.count("livello_su") == 1
+    # Da D34 il livello raggiunto suona il suo trofeo.
+    assert banco.contati.count("livello_2") == 1
     # D22: nella palestra i bersagli del livello nuovo nascono allo spazio che chiude l'attesa.
     assert partita.fase == "attesa" and partita.bersagli == [] and partita.nasceranno == quanti_bersagli(2) and messaggi[-1].dati["nasceranno"] == quanti_bersagli(2)
     fuori_dall_attesa(banco, partita)
@@ -2005,6 +2040,18 @@ def test_il_bonus_uscito_durante_l_ultimo_volo(banco, bonus_sicuro, cartella_di_
     assert statistiche.dati["conti"]["bonus_usciti"] == 1 and statistiche.dati["suoni"]["bonus_uscito"] == 1
 
 
+def test_i_trofei_dei_primati_suonano_in_fila(banco):
+    """D34: i primati battuti suonano i loro trofei tutti, in fila con gli altri avvisi, staccati di STACCO_FRA_GLI_AVVISI, dal
+    più facile da battere al più difficile."""
+    partita = banco.partita()
+    partita.nuova()
+    prima = len(banco.contati)
+    partita._trofei(["punteggio", "vicino", "serie"])
+    assert banco.contati[prima:] == ["primato_serie", "primato_vicino", "primato_punteggio"]
+    partita._trofei([])
+    assert len(banco.contati) == prima + 3
+
+
 def test_impatto_partito_prima_della_pausa(banco, bonus_sicuro, monkeypatch):
     """Ctrl+P quando l'impatto è già partito nel filo dell'audio ma non si è ancora sentito: il tiro si
     risolve e il resoconto arriva, ma a partita ferma i bersagli nuovi nascono muti, e il livello nuovo
@@ -2043,7 +2090,7 @@ def test_impatto_partito_prima_della_pausa(banco, bonus_sicuro, monkeypatch):
     k = banco.motore.prossimo_campione()
     messaggi = partita.pausa_automatica(False)
     assert [m.tipo for m in messaggi] == ["bonus"] and partita.bonus is not None
-    assert banco.contati[-2:] == ["livello_su", "bonus_appare"]
+    assert banco.contati[-2:] == [suoni.evento_del_livello(partita.livello), "bonus_appare"]
     stacco = round(modulo_partita.STACCO_FRA_GLI_AVVISI * FS)
     livello, bonus = (v for _nome, v in voci[-2:])
     assert livello.inizio == max(k, evento.campione + LUNGHEZZA_FINTA + stacco) and bonus.inizio == livello.inizio + LUNGHEZZA_FINTA + stacco
@@ -2079,7 +2126,7 @@ def test_la_pausa_presa_nell_ultimo_livello_della_palestra(banco, cartella_di_pr
     assert partita.bersagli == [] and partita.nasceranno == quanti_bersagli(nuovo)
     # Il livello è fuori dalla palestra, ma la pausa presa prima si toglie con Ctrl+P, e il livello nuovo suona dopo la ripresa.
     messaggi = partita.pausa()
-    assert not partita.in_pausa and [m.annuncio for m in messaggi] == ["Si riprende."] and banco.contati[-2:] == ["ripresa", "livello_su"]
+    assert not partita.in_pausa and [m.annuncio for m in messaggi] == ["Si riprende."] and banco.contati[-2:] == ["ripresa", suoni.evento_del_livello(partita.livello)]
     # Adesso Ctrl+P è rifiutato, anche nell'attesa del tiro della palestra: suona il non ora, e la vista lo dice.
     messaggi = partita.pausa()
     assert not partita.in_pausa and banco.contati[-1] == "non_ora"

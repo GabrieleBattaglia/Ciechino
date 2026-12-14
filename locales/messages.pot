@@ -6,17 +6,17 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Ciechino 2.1.0\n"
+"Project-Id-Version: Ciechino 2.2.0\n"
 "Report-Msgid-Bugs-To: "
 "https://github.com/GabrieleBattaglia/Ciechino/issues\n"
-"POT-Creation-Date: 2026-11-24 23:45+0100\n"
+"POT-Creation-Date: 2026-12-14 10:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
+"Generated-By: Babel 2.19.0\n"
 
 #. Traduttori: {tipo} è il nome dell'errore, in inglese, {valore} la sua
 #. descrizione, {resoconto} dove sta il resoconto.
@@ -278,10 +278,12 @@ msgid ""
 "puntatore, il suono della mira, nel timbro del tuo proiettile: una voce "
 "sola che porta sempre tutti e tre i valori, la direzione nella posizione "
 "fra le orecchie, l'alzo nell'altezza della nota, da {basso} a {alto} "
-"hertz, e la potenza nel volume, {decibel} decibel dal minimo al massimo."
+"hertz, e la potenza nel volume, {decibel} decibel dal minimo al massimo, "
+"e nel suo motore: la nota salta su e giù, più lenta con la potenza bassa "
+"e più svelta con quella alta."
 msgstr ""
 
-#: ascolti.py:428
+#: ascolti.py:429
 msgid ""
 "Qui si muove un valore alla volta, con gli altri due al centro. Prima la "
 "direzione, come tenendo giù la freccia destra e poi la sinistra: il "
@@ -289,12 +291,13 @@ msgid ""
 "sordo, e poi fino a tutto a sinistra; poi l'alzo, con le frecce su e giù,"
 " la nota che sale fino in cima e scende fino in fondo; poi la potenza, "
 "con Fine e Home, che cresce fino al pieno e cala fino al minimo, dove si "
-"sente ancora. Fra le due corse di un valore il puntatore resta acceso, "
-"molto più piano, com'è in partita coi valori fermi."
+"sente ancora, su una nota sola, col motore che accelera e rallenta. Fra "
+"le due corse di un valore il puntatore resta acceso, molto più piano, "
+"com'è in partita coi valori fermi."
 msgstr ""
 
 #. Traduttori: durata è come «3 secondi».
-#: ascolti.py:434
+#: ascolti.py:435
 #, python-brace-format
 msgid ""
 "Ogni valore percorre tutta la sua scala in {durata}, con una tacca a ogni"
@@ -302,7 +305,7 @@ msgid ""
 " punto in cui sta il puntatore."
 msgstr ""
 
-#: ascolti.py:436
+#: ascolti.py:437
 msgid ""
 "In partita il puntatore suona per tutta la mira, piano coi valori fermi e"
 " pieno mentre li muovi. Un valore si muove finché tieni giù il suo tasto,"
@@ -314,7 +317,7 @@ msgstr ""
 
 #. Traduttori: iniziale, riduzione e minimo sono durate, come «30 secondi», «1
 #. secondo» e «10 secondi».
-#: ascolti.py:446
+#: ascolti.py:447
 #, python-brace-format
 msgid ""
 "Fuori dalla palestra la mira ha un tempo, che si accorcia salendo di "
@@ -324,7 +327,7 @@ msgid ""
 msgstr ""
 
 #. Traduttori: minimo è una durata, come «10 secondi».
-#: ascolti.py:451
+#: ascolti.py:452
 #, python-brace-format
 msgid ""
 "Qui senti la mira più breve, di {minimo}: un tick a ogni secondo, sempre "
@@ -334,7 +337,7 @@ msgstr ""
 
 #. Traduttori: altezza e gittata sono misure come «25,3 metri»; secondi è un
 #. numero già scritto, come 4,9.
-#: ascolti.py:462
+#: ascolti.py:463
 #, python-brace-format
 msgid ""
 "Un tiro dal cannone verso il mezzo della cupola, dove non c'è nessun "
@@ -344,7 +347,7 @@ msgid ""
 msgstr ""
 
 #. Traduttori: forma è un timbro, come «seno».
-#: ascolti.py:466
+#: ascolti.py:467
 #, python-brace-format
 msgid ""
 "Il proiettile suona in {forma}, la forma che hai scelto con Proiettile "
@@ -354,7 +357,7 @@ msgid ""
 msgstr ""
 
 #. Traduttori: vicino e lontano sono distanze, come «35 metri» e «75 metri».
-#: ascolti.py:476
+#: ascolti.py:477
 #, python-brace-format
 msgid ""
 "Gli effetti dei colpi a segno, ognuno col suo jingle: prima il bersaglio "
@@ -362,14 +365,14 @@ msgid ""
 "bonus colpito, otto note più acute e più brillanti, vicino e lontano."
 msgstr ""
 
-#: ascolti.py:479
+#: ascolti.py:480
 msgid ""
 "Anche gli effetti vengono dal punto dello spazio dove avvengono: più sono"
 " lontani, più suonano piano."
 msgstr ""
 
 #. Traduttori: durata è come «14 secondi», livello un numero, come 3.
-#: ascolti.py:487
+#: ascolti.py:488
 #, python-brace-format
 msgid ""
 "Il bersaglio bonus: compare col suo suono, entra dal lato sinistro della "
@@ -379,7 +382,7 @@ msgid ""
 msgstr ""
 
 #. Traduttori: minima è come «6 secondi»; volte e colpi sono numeri, come 5.
-#: ascolti.py:491
+#: ascolti.py:492
 #, python-brace-format
 msgid ""
 "Nel gioco il bonus entra da un lato preso a caso, a un'altezza e a una "
@@ -388,93 +391,93 @@ msgid ""
 " suo livello, e regala {colpi} colpi."
 msgstr ""
 
-#: ascolti.py:494
+#: ascolti.py:495
 msgid "È l'ultimo passo: gli Ascolti si ritrovano quando vuoi, nel menu Aiuto."
 msgstr ""
 
-#: ascolti.py:502 resoconti.py:165 resoconti.py:176
+#: ascolti.py:503 resoconti.py:165 resoconti.py:176
 msgid "al centro"
 msgstr ""
 
 #. Traduttori: metri è una misura, come «12,3 metri».
-#: ascolti.py:505
+#: ascolti.py:506
 #, python-brace-format
 msgid "{metri} a sinistra"
 msgstr ""
 
 #. Traduttori: metri è una misura, come «12,3 metri».
-#: ascolti.py:508
+#: ascolti.py:509
 #, python-brace-format
 msgid "{metri} a destra"
 msgstr ""
 
 #. Traduttori: numero è il numero del punto, come 1; lato è come «12,3 metri a
 #. sinistra»; altezza e distanza sono misure, come «31,0 metri».
-#: ascolti.py:510
+#: ascolti.py:511
 #, python-brace-format
 msgid "Punto {numero}: {lato}, a {altezza} d'altezza, a {distanza} davanti a te."
 msgstr ""
 
-#: ascolti.py:516
+#: ascolti.py:517
 msgid "Ecco dove erano i punti che hai sentito:"
 msgstr ""
 
-#: ascolti.py:723
+#: ascolti.py:724
 msgid "Il test stereo"
 msgstr ""
 
-#: ascolti.py:724
+#: ascolti.py:725
 msgid "Il mezzo della cupola, da un lato all'altro"
 msgstr ""
 
-#: ascolti.py:725
+#: ascolti.py:726
 msgid "L'altezza, a terra e in alto"
 msgstr ""
 
-#: ascolti.py:726
+#: ascolti.py:727
 msgid "La distanza, vicino e lontano"
 msgstr ""
 
-#: ascolti.py:727
+#: ascolti.py:728
 msgid "I punti a caso"
 msgstr ""
 
-#: ascolti.py:728
+#: ascolti.py:729
 msgid "La grandezza, da piccolissimo a gigantesco"
 msgstr ""
 
-#: ascolti.py:733
+#: ascolti.py:734
 msgid "Le forme dell'oscillazione"
 msgstr ""
 
 #. Traduttori: parte e parti sono numeri: le forme dell'oscillazione stanno in
 #. più passi.
-#: ascolti.py:736
+#: ascolti.py:737
 #, python-brace-format
 msgid "Le forme dell'oscillazione, parte {parte} di {parti}"
 msgstr ""
 
-#: ascolti.py:740
+#: ascolti.py:741
 msgid "I timbri dei bersagli"
 msgstr ""
 
-#: ascolti.py:741
+#: ascolti.py:742
 msgid "La mira manuale"
 msgstr ""
 
-#: ascolti.py:742
+#: ascolti.py:743
 msgid "Il tempo della mira"
 msgstr ""
 
-#: ascolti.py:743
+#: ascolti.py:744
 msgid "Il proiettile in volo"
 msgstr ""
 
-#: ascolti.py:744
+#: ascolti.py:745
 msgid "Il centro e il bonus, vicino e lontano"
 msgstr ""
 
-#: ascolti.py:745
+#: ascolti.py:746
 msgid "Il bonus che attraversa la cupola"
 msgstr ""
 
@@ -2717,337 +2720,465 @@ msgstr ""
 msgid "I livelli e i bersagli bonus"
 msgstr ""
 
-#: suoni.py:70
+#: suoni.py:89
+msgid "I primati"
+msgstr ""
+
+#: suoni.py:102
 msgid "La pausa e lo spazio a vuoto"
 msgstr ""
 
-#: suoni.py:75
+#: suoni.py:107
 msgid "La finestra, l'avvio, l'uscita e gli errori"
 msgstr ""
 
-#: suoni.py:88
+#: suoni.py:120
 msgid "La finestra, i menu"
 msgstr ""
 
-#: suoni.py:117
+#: suoni.py:149
 msgid "La finestra, i dialoghi"
 msgstr ""
 
-#: suoni.py:123
+#: suoni.py:155
 msgid "La finestra, l'aggiornamento automatico"
 msgstr ""
 
-#: suoni.py:132
+#: suoni.py:164
 msgid "La finestra, il fuoco"
 msgstr ""
 
-#: suoni.py:146
+#: suoni.py:178
 msgid ""
 "comincia una partita nuova, con lo spazio quando nessuna partita è in "
 "corso, con Ctrl+N o con Nuova partita del menu Partita"
 msgstr ""
 
-#: suoni.py:147
+#: suoni.py:179
 msgid "nella riserva resta l'ultimo colpo"
 msgstr ""
 
-#: suoni.py:148
+#: suoni.py:180
 msgid "la riserva è vuota e la partita finisce"
 msgstr ""
 
-#: suoni.py:149
+#: suoni.py:181
 msgid ""
 "a partita finita il punteggio entra nella classifica dei migliori: suona "
 "dopo la fine, e quando tace si apre la finestra del nome"
 msgstr ""
 
-#: suoni.py:150
+#: suoni.py:182
 msgid ""
 "a partita finita il punteggio non entra nella classifica dei migliori: "
 "suona dopo la fine"
 msgstr ""
 
-#: suoni.py:151
+#: suoni.py:183
 msgid ""
 "lo spazio, mentre si ascoltano i bersagli, avvia la mira: i tre valori "
 "partono dal centro, e i bersagli continuano a cantare e a muoversi"
 msgstr ""
 
-#: suoni.py:153
+#: suoni.py:185
 msgid ""
 "nella mira un valore arriva al capo della sua scala, al minimo o al "
 "massimo, col suo tasto ancora giù, e si ferma"
 msgstr ""
 
-#: suoni.py:154
+#: suoni.py:186
 msgid ""
 "Esc durante la mira la annulla: il colpo non parte, e il proiettile resta"
 " nella riserva"
 msgstr ""
 
-#: suoni.py:155
+#: suoni.py:187
 msgid ""
 "Invio, nella mira, fa partire il colpo dal cannone, o lo fa partire da "
 "solo lo scadere del tempo della mira"
 msgstr ""
 
-#: suoni.py:156
+#: suoni.py:188
 msgid ""
 "il proiettile colpisce un bersaglio, e il suono viene dal punto "
 "dell'impatto"
 msgstr ""
 
-#: suoni.py:157
+#: suoni.py:189
 msgid ""
 "il proiettile colpisce un bersaglio bonus, e il suono viene dal punto "
 "dell'impatto"
 msgstr ""
 
-#: suoni.py:158
+#: suoni.py:190
 msgid ""
 "il proiettile arriva a terra senza aver colpito niente, e il suono viene "
 "dal punto dove cade"
 msgstr ""
 
-#: suoni.py:159
+#: suoni.py:191
 msgid ""
-"i centri del livello sono fatti: si sale di livello, con altri colpi "
+"i centri del livello sono fatti: si sale al livello 2, con altri colpi "
 "nella riserva e bersagli nuovi"
 msgstr ""
 
-#: suoni.py:160
+#: suoni.py:192
+msgid ""
+"i centri del livello sono fatti: si sale al livello 3, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:193
+msgid ""
+"i centri del livello sono fatti: si sale al livello 4, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:194
+msgid ""
+"i centri del livello sono fatti: si sale al livello 5, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:195
+msgid ""
+"i centri del livello sono fatti: si sale al livello 6, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:196
+msgid ""
+"i centri del livello sono fatti: si sale al livello 7, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:197
+msgid ""
+"i centri del livello sono fatti: si sale al livello 8, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:198
+msgid ""
+"i centri del livello sono fatti: si sale al livello 9, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:199
+msgid ""
+"i centri del livello sono fatti: si sale al livello 10, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:200
+msgid ""
+"i centri del livello sono fatti: si sale al livello 11, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:201
+msgid ""
+"i centri del livello sono fatti: si sale al livello 12, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:202
+msgid ""
+"i centri del livello sono fatti: si sale al livello 13, con altri colpi "
+"nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:203
+msgid ""
+"i centri del livello sono fatti: si sale al livello 14, o a uno più alto,"
+" con altri colpi nella riserva e bersagli nuovi"
+msgstr ""
+
+#: suoni.py:205
 msgid ""
 "compare un bersaglio bonus, che attraversa lo spazio dei bersagli e poi "
 "esce"
 msgstr ""
 
-#: suoni.py:161
+#: suoni.py:206
 msgid ""
 "il bersaglio bonus esce dallo spazio dei bersagli senza essere stato "
 "colpito"
 msgstr ""
 
-#: suoni.py:165
+#: suoni.py:210
+msgid "a partita finita, il primato della partita più lunga"
+msgstr ""
+
+#: suoni.py:211
+msgid "a partita finita, il primato di più centri in una partita"
+msgstr ""
+
+#: suoni.py:212
+msgid ""
+"un centro batte il primato della serie più lunga di centri consecutivi, "
+"una volta per partita"
+msgstr ""
+
+#: suoni.py:213
+msgid ""
+"un tiro a vuoto batte il primato del tiro a vuoto passato più vicino al "
+"centro di un bersaglio"
+msgstr ""
+
+#: suoni.py:214
+msgid "un tiro batte il primato della precisione globale migliore in un tiro"
+msgstr ""
+
+#: suoni.py:215
+msgid "un centro batte il primato di più punti in un tiro"
+msgstr ""
+
+#: suoni.py:216
+msgid ""
+"a partita finita, il primato della precisione globale media migliore in "
+"una partita"
+msgstr ""
+
+#: suoni.py:217
+msgid ""
+"un tiro batte il primato del tiro passato più vicino al centro di un "
+"bersaglio"
+msgstr ""
+
+#: suoni.py:218
+msgid "un centro batte il primato del centro più preciso"
+msgstr ""
+
+#: suoni.py:219
+msgid "a partita finita, il primato del livello più alto raggiunto"
+msgstr ""
+
+#: suoni.py:220
+msgid "a partita finita, il primato del punteggio più alto in una partita"
+msgstr ""
+
+#: suoni.py:221
 msgid ""
 "la partita va in pausa, con Ctrl+P o con Pausa del menu Partita, anche "
 "durante la mira, nei livelli della palestra; la pausa automatica non "
 "suona"
 msgstr ""
 
-#: suoni.py:167
+#: suoni.py:223
 msgid ""
 "la partita riprende dalla pausa, con Ctrl+P o con Pausa del menu Partita;"
 " la ripresa automatica non suona"
 msgstr ""
 
-#: suoni.py:168
+#: suoni.py:224
 msgid ""
 "lo spazio premuto quando non può fare niente, nella mira, col proiettile "
 "in volo o in pausa, oppure Ctrl+P senza una partita in corso o fuori dai "
 "livelli della palestra"
 msgstr ""
 
-#: suoni.py:170
+#: suoni.py:226
 msgid "il programma si apre"
 msgstr ""
 
-#: suoni.py:171
+#: suoni.py:227
 msgid ""
 "l'uscita dal programma, con Ctrl+Q, con Esci del menu Partita o chiudendo"
 " la finestra"
 msgstr ""
 
-#: suoni.py:172
+#: suoni.py:228
 msgid ""
 "Ciechino si chiude per riaprirsi subito, dopo il sì alla domanda che "
 "segue la scelta di una lingua nuova"
 msgstr ""
 
-#: suoni.py:173
+#: suoni.py:229
 msgid ""
 "si apre Ciechino mentre è già aperto, e la finestra aperta torna in primo"
 " piano"
 msgstr ""
 
-#: suoni.py:174
+#: suoni.py:230
 msgid "un errore imprevisto"
 msgstr ""
 
-#: suoni.py:175
+#: suoni.py:231
 msgid ""
 "all'avvio, dopo il suono d'apertura: la volta scorsa Ciechino si è chiuso"
 " per un errore grave, e la vista dice dov'è il resoconto"
 msgstr ""
 
-#: suoni.py:176
+#: suoni.py:232
 msgid ""
 "un file dei dati, la classifica, le statistiche o le impostazioni, non si"
 " leggeva: Ciechino lo mette da parte e riparte dalla copia o da zero"
 msgstr ""
 
-#: suoni.py:177
+#: suoni.py:233
 msgid "la classifica, le statistiche o le impostazioni non si sono potute salvare"
 msgstr ""
 
-#: suoni.py:178
+#: suoni.py:234
 msgid ""
 "la scheda audio scelta non c'è o non si apre, all'avvio o appena scelta "
 "con Ctrl+Maiusc+X, e Ciechino suona su quella automatica, se si apre"
 msgstr ""
 
-#: suoni.py:180
+#: suoni.py:236
 msgid ""
 "si apre la classifica dei migliori, con Ctrl+K o con Classifica del menu "
 "Partita"
 msgstr ""
 
-#: suoni.py:181
+#: suoni.py:237
 msgid "si aprono le statistiche, con Ctrl+T o con Statistiche del menu Partita"
 msgstr ""
 
-#: suoni.py:182
+#: suoni.py:238
 msgid ""
 "Volume del menu Impostazioni, all'apertura e a ogni ritocco, al volume "
 "scritto nel campo"
 msgstr ""
 
-#: suoni.py:183
+#: suoni.py:239
 msgid ""
 "si apre la scelta della scheda audio, con Ctrl+Maiusc+X o con Scheda "
 "audio del menu Impostazioni, appena Ciechino ha riletto le schede"
 msgstr ""
 
-#: suoni.py:185
+#: suoni.py:241
 msgid ""
 "si aprono gli Ascolti, il tutorial audio, con Ascolti del menu Aiuto, o "
 "da soli all'avvio finché non si è giocata una partita"
 msgstr ""
 
-#: suoni.py:186
+#: suoni.py:242
 msgid ""
 "si apre la scelta della forma del proiettile, con Proiettile del menu "
 "Impostazioni"
 msgstr ""
 
-#: suoni.py:187
+#: suoni.py:243
 msgid ""
 "la lettura dei resoconti con la sintesi si accende, con Leggi i resoconti"
 " con la sintesi del menu Impostazioni"
 msgstr ""
 
-#: suoni.py:188
+#: suoni.py:244
 msgid ""
 "la lettura dei resoconti con la sintesi si spegne, con Leggi i resoconti "
 "con la sintesi del menu Impostazioni"
 msgstr ""
 
-#: suoni.py:189
+#: suoni.py:245
 msgid "si apre la scelta della lingua, con Lingua del menu Impostazioni"
 msgstr ""
 
-#: suoni.py:190
+#: suoni.py:246
 msgid "si sceglie una lingua nuova, che vale dal prossimo avvio"
 msgstr ""
 
-#: suoni.py:191
+#: suoni.py:247
 msgid "F1, la guida ai comandi, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:192
+#: suoni.py:248
 msgid "Maiusc+F1, il manuale, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:193
+#: suoni.py:249
 msgid "F2, le novità della versione, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:194
+#: suoni.py:250
 msgid "F3, le informazioni sul programma, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:195
+#: suoni.py:251
 msgid "il manuale o il file delle novità non c'è, o non si apre"
 msgstr ""
 
-#: suoni.py:196
+#: suoni.py:252
 msgid "Offrimi un caffè, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:197
+#: suoni.py:253
 msgid "Dona con PayPal, nell'invito al caffè: si apre PayPal nel browser"
 msgstr ""
 
-#: suoni.py:198
+#: suoni.py:254
 msgid "Entra al PUB, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:199
+#: suoni.py:255
 msgid "Chiedi aiuto al PUB, dal menu Aiuto"
 msgstr ""
 
-#: suoni.py:200
+#: suoni.py:256
 msgid ""
 "una domanda col sì e col no, come Ctrl+N o l'uscita con una partita in "
 "corso"
 msgstr ""
 
-#: suoni.py:201
+#: suoni.py:257
 msgid ""
 "un dialogo confermato con OK, come il nome in classifica, il volume, il "
 "proiettile o la scheda audio che si apre, o una mail del PUB pronta"
 msgstr ""
 
-#: suoni.py:203
+#: suoni.py:259
 msgid "un dialogo chiuso con Annulla o con Esc, o il no a una domanda"
 msgstr ""
 
-#: suoni.py:204
+#: suoni.py:260
 msgid ""
 "OK in un dialogo con un campo da correggere, come un nome vuoto in "
 "classifica"
 msgstr ""
 
-#: suoni.py:205
+#: suoni.py:261
 msgid ""
 "all'avvio del programma compilato, su GitHub c'è una versione nuova, e la"
 " proposta si apre"
 msgstr ""
 
-#: suoni.py:206
+#: suoni.py:262
 msgid "Aggiorna, nella proposta dell'aggiornamento: la versione nuova si scarica"
 msgstr ""
 
-#: suoni.py:207
+#: suoni.py:263
 msgid "Non adesso, nella proposta dell'aggiornamento, o Esc"
 msgstr ""
 
-#: suoni.py:208
+#: suoni.py:264
 msgid "la proposta dell'aggiornamento resta senza risposta e si chiude da sola"
 msgstr ""
 
-#: suoni.py:209
+#: suoni.py:265
 msgid ""
 "l'aggiornamento è scaricato: Ciechino si chiude per installarlo e si "
 "riapre da solo"
 msgstr ""
 
-#: suoni.py:210
+#: suoni.py:266
 msgid "la versione nuova c'è, ma il suo pacchetto non è ancora pronto"
 msgstr ""
 
-#: suoni.py:211
+#: suoni.py:267
 msgid "l'aggiornamento non si è scaricato, o non si è installato"
 msgstr ""
 
-#: suoni.py:212
+#: suoni.py:268
 msgid "F5, il fuoco va nella vista della partita"
 msgstr ""
 
-#: suoni.py:213
+#: suoni.py:269
 msgid "F7, il fuoco va nella barra di stato"
 msgstr ""
 
-#: suoni.py:214
+#: suoni.py:270
 msgid "F6, durante la mira, il fuoco torna sul controllo Mira"
 msgstr ""
 

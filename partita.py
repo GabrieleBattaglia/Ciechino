@@ -94,7 +94,8 @@ from costanti import (
 )
 from motore_audio import VoceTono
 from resoconti import Messaggio
-from sintesi import db_in_lineare, pan_della_direzione, panoramica, parametri_del_puntatore, tacca_mono, tick_del_tempo
+from sintesi import db_in_lineare, motore_della_potenza, pan_della_direzione, panoramica, parametri_del_puntatore, tacca_mono, tick_del_tempo
+from suoni import eventi_dei_primati, evento_del_livello
 from volo import calcola_volo, parametri_del_proiettile
 
 __all__ = ["CONTI_DEL_PROIETTILE", "FASI", "Messaggio", "Partita", "esempio_del_proiettile", "nella_palestra", "punti_del_centro", "tempo_della_mira",
@@ -1102,7 +1103,8 @@ class Partita:
         direzione nella panoramica, l'alzo nell'altezza e la potenza nel volume. Ha il timbro del proiettile
         di questa partita, che nessun bersaglio usa (D32), e suona dal campione k per tutta la mira: pieno dove
         almeno un valore si muove, PUNTATORE_FERMO_DB più piano dove sono tutti fermi, passando dall'uno
-        all'altro in SFUMATURA_STOP. Si accende allo spazio che avvia la mira e alla ripresa dopo una pausa,
+        all'altro in SFUMATURA_STOP. Da D34 porta il motore della potenza, sintesi.motore_della_potenza, la cui
+        fase passa da un blocco al seguente, e con la potenza in moto la nota di MOTORE_NOTA_HZ. Si accende allo spazio che avvia la mira e alla ripresa dopo una pausa,
         e tace alla fine della mira e alla pausa: legge lo stato dei tre valori a ogni blocco, così due valori
         insieme cambiano lo stesso suono, senza voci nuove a ogni tasto. Già acceso non fa niente."""
         if self._voce_del_puntatore is not None:
@@ -1111,9 +1113,14 @@ class Partita:
         passo = 1.0 / max(1.0, SFUMATURA_STOP * self.motore.fs)
         fermo = float(db_in_lineare(PUNTATORE_FERMO_DB))
         porta = [fermo]
+        potenza = assi[PARAMETRI.index("potenza")]
+        fase = [0.0]
+        fs = self.motore.fs
 
         def parametri(tempi_di_gioco, tempi_audio):
             frequenze, pan, guadagni, in_moto = _suono_del_puntatore(assi, tempi_audio)
+            tempi = np.atleast_1d(np.asarray(tempi_audio, dtype=float))
+            frequenze, fase[0] = motore_della_potenza(frequenze, potenza.valore(tempi), potenza.in_moto(tempi), fase[0], fs)
             inviluppo, porta[0] = _rampa(np.where(in_moto, 1.0, fermo), porta[0], passo)
             return frequenze, pan, guadagni * inviluppo
 
@@ -1340,6 +1347,7 @@ class Partita:
         primati = resoconti.primati_battuti(battuti, self._valori_dei_primati(battuti))
         if primati is not None:
             messaggi.append(primati)
+        self._trofei(battuti)
         if self.riserva <= 0:
             # La riserva vuota chiude la partita come sempre, anche nella palestra, senza attesa.
             messaggi.extend(self._chiudi("riserva_vuota"))
@@ -1402,6 +1410,13 @@ class Partita:
         primati = self.statistiche.dati.get("primati", {})
         return {chiave: primati[chiave]["valore"] for chiave in chiavi if chiave in primati}
 
+    def _trofei(self, battuti):
+        """I trofei dei primati battuti (D34): tutti, in fila con gli altri avvisi, dal più facile da battere al più
+        difficile. Nella partita abbandonata non suonano: il messaggio li dice, ma la partita nuova o l'uscita li
+        coprirebbero."""
+        for evento in eventi_dei_primati(battuti):
+            self._avviso(evento)
+
     def _sali_di_livello(self, subito=True):
         """I centri hanno chiuso il livello: il livello sale, arrivano COLPI_PER_LIVELLO colpi, e tutti
         i bersagli, il bonus compreso, lasciano il posto a quelli del livello nuovo, che nascono subito,
@@ -1414,7 +1429,8 @@ class Partita:
         self._ferma_bersagli()
         if subito:
             self._nuovi_bersagli(self.motore.prossimo_campione())
-        self._avviso("livello_su")
+        # Da D34 ogni livello ha il suo trofeo, dal secondo al quattordicesimo e oltre.
+        self._avviso(evento_del_livello(self.livello))
         return [resoconti.livello_nuovo(self.livello, COLPI_PER_LIVELLO, self.riserva)]
 
     # La fine.
@@ -1452,4 +1468,5 @@ class Partita:
         if motivo == "abbandonata":
             return [resoconti.partita_abbandonata(riepilogo, battuti, valori)]
         self._avviso("partita_finita")
+        self._trofei(battuti)
         return [resoconti.fine_partita(riepilogo, battuti, valori)]

@@ -19,6 +19,9 @@ import numpy as np
 from costanti import (
     ALZO_FREQUENZE,
     FS,
+    MOTORE_LFO_HZ,
+    MOTORE_NOTA_HZ,
+    MOTORE_PROFONDITA_HZ,
     PARAMETRI,
     POTENZA_DB_MINIMO,
     PUNTATORE_DB,
@@ -228,6 +231,28 @@ def parametri_del_puntatore(direzione, alzo, potenza):
     basso, alto = ALZO_FREQUENZE
     guadagni = db_in_lineare(PUNTATORE_DB + POTENZA_DB_MINIMO * (1.0 - potenza))
     return basso * (alto / basso) ** alzo, pan_della_direzione(direzione), guadagni
+
+
+def motore_della_potenza(frequenze, potenza, in_moto, fase, fs=FS):
+    """(frequenze, fase) del puntatore col motore della potenza (D34, dalla 2.2.0): un LFO a onda quadra che
+    fa saltare la nota fra MOTORE_PROFONDITA_HZ sotto e altrettanti sopra, con la velocità che segue la
+    potenza, da MOTORE_LFO_HZ[0] a MOTORE_LFO_HZ[1] hertz; dove in_moto è vero, la potenza che si muove, la
+    nota è MOTORE_NOTA_HZ invece di quella data. frequenze, potenza e in_moto hanno un valore per campione;
+    fase, in giri, è quella dell'LFO al primo campione, e torna quella del campione dopo l'ultimo: la voce
+    la passa da un blocco al seguente, e l'onda quadra non se ne accorge. La prima metà di ogni giro è in su."""
+    frequenze = np.atleast_1d(np.asarray(frequenze, dtype=float))
+    if not len(frequenze):
+        return frequenze.copy(), float(fase) % 1.0
+    potenza, in_moto = np.broadcast_arrays(np.clip(np.asarray(potenza, dtype=float), 0.0, 1.0), np.asarray(in_moto, dtype=bool))
+    potenza = np.broadcast_to(potenza, frequenze.shape)
+    in_moto = np.broadcast_to(in_moto, frequenze.shape)
+    lento, veloce = MOTORE_LFO_HZ
+    passi = (lento + (veloce - lento) * potenza) / fs
+    cumulata = np.cumsum(passi)
+    fasi = (float(fase) + cumulata - passi) % 1.0
+    quadra = np.where(fasi < 0.5, 1.0, -1.0)
+    note = np.where(in_moto, MOTORE_NOTA_HZ, frequenze)
+    return note + MOTORE_PROFONDITA_HZ * quadra, float((float(fase) + cumulata[-1]) % 1.0)
 
 
 def tacca_mono(parametro, k, fs=FS):

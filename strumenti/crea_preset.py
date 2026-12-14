@@ -5,7 +5,8 @@ Nasce il 2026-11-19 con la 0.1.0, sul modello dei passi dei suoni di MESS, con l
 i preset fatti per Ciechino entrano in Acu_Collection.json col prefisso ciechino_ e con la firma
 ciechino nel campo usato_da, autorizzati da Gabriele il 19 novembre 2026.
 La tabella PRESET ha un preset nuovo per ogni evento di suoni.EVENTI, tranne il caffè, che usa
-donazione come tutto il parco. Le regole di Gabriele sui suoni stanno qui e le controlla
+donazione come tutto il parco, e da D34, la 2.2.0, i livelli e i primati, che suonano i trofei di PokerMachine,
+scelti da Gabriele all'ascolto il 14 dicembre 2026: lo strumento li firma per Ciechino, e non li tocca. Le regole di Gabriele sui suoni stanno qui e le controlla
 controlla_tabella prima di ogni scrittura: un preset per evento, mai lo stesso per due eventi;
 niente onda quadra; brevi e morbidi gli eventi che suonano spesso; lo sparo, i bersagli colpiti e il
 colpo a terra fatti di rumore, perché idee.txt li vuole rappresentati da un effetto costituito da
@@ -50,6 +51,10 @@ INIZIO_DESCRIZIONE = "Ciechino, "
 # L'evento del caffè usa il preset donazione, l'unica onda quadra ammessa, come in tutto il parco.
 EVENTO_DEL_CAFFE = "caffe"
 PRESET_DEL_CAFFE = "donazione"
+# I trofei di D34: i livelli raggiunti dal secondo in su e i primati battuti suonano i premi di PokerMachine, i preset
+# della collezione col suo prefisso; lo strumento non li scrive, li firma soltanto.
+PREFISSO_DEI_TROFEI = "pokermachine_"
+EVENTI_DEI_TROFEI = tuple(evento for evento in suoni.EVENTI if evento.startswith(("livello_", "primato_")))
 ONDA_QUADRA = 2
 # Gli eventi che suonano spesso, a ogni mira, a ogni capo di una scala della mira o a ogni F5 e F7: la regola di Gabriele
 # li vuole brevi e morbidi, sotto questa durata in secondi. Non sta in costanti.py perché riguarda
@@ -187,17 +192,8 @@ PRESET = {
     },
     # Il proiettile perduto (D25), il 20 novembre 2026: una barra della mira è passata cinque volte senza lo spazio, e il colpo
     # non parte. Rumore bianco come lo sparo, perché è lo sparo che non c'è: la miccia che sfrigola e si spegne senza il colpo.
-    # I livelli e i bersagli bonus.
-    "ciechino_livello_su": {
-        "score": [["a4", 0.065, -0.6, -0.05], ["d5", 0.065, -0.3, -0.05], ["f#5", 0.065, 0.0, -0.05], ["a5", 0.065, 0.3, -0.05],
-                  ["d6", 0.32, 0.5, 0.0]],
-        "kind": 3,
-        "adsr": [4.0, 15.0, 70.0, 30.0],
-        "descrizione": ("Ciechino, i centri del livello sono fatti e si sale di livello: una breve frase che sale, onda triangolare, "
-                        "l'arpeggio di re maggiore, la 4, re 5, fa diesis 5 e la 5, da sinistra verso destra, e un re 6 lungo che resta in "
-                        "alto; 580 ms. Lo specchio è ciechino_partita_finita, che scende in minore. Va bene per un livello superato, un "
-                        "traguardo o una promozione."),
-    },
+    # I livelli e i bersagli bonus. Da D34, la 2.2.0, ogni livello raggiunto suona un trofeo di PokerMachine: il preset
+    # ciechino_livello_su, l'arpeggio di re maggiore che suonava per tutti, resta nella collezione senza la firma di Ciechino.
     "ciechino_bonus_appare": {
         "score": [["e6", 0.035, -0.5, -0.2], ["g#6", 0.035, -0.25, -0.2], ["e6", 0.035, 0.0, -0.2], ["g#6", 0.035, 0.25, -0.2],
                   ["b6", 0.11, 0.5, -0.15]],
@@ -635,7 +631,8 @@ def percorso_condiviso():
 
 
 def nomi_da_firmare():
-    """Tutti i preset di suoni.EVENTI, donazione compresa, ciascuno una volta, nell'ordine dei gruppi."""
+    """Tutti i preset di suoni.EVENTI, donazione e i trofei di PokerMachine compresi, ciascuno una volta, nell'ordine dei
+    gruppi."""
     return list(dict.fromkeys(suoni.EVENTI.values()))
 
 
@@ -674,6 +671,9 @@ def controlla_tabella():
         if evento == EVENTO_DEL_CAFFE:
             if preset != PRESET_DEL_CAFFE:
                 problemi.append(f"l'evento {evento} deve usare {PRESET_DEL_CAFFE}, non {preset}")
+        elif evento in EVENTI_DEI_TROFEI:
+            if not preset.startswith(PREFISSO_DEI_TROFEI):
+                problemi.append(f"l'evento {evento} deve usare un trofeo di PokerMachine, non {preset}")
         elif preset not in PRESET:
             problemi.append(f"l'evento {evento} usa {preset}, che non è nella tabella dei preset nuovi")
     for nome, voce in PRESET.items():

@@ -31,7 +31,7 @@ from strumenti import crea_preset, elenco_suoni
 # Gli eventi della 0.1.0, come li elenca docs/progetto.txt: per il gioco, poi per la finestra. Il valore preso è
 # uscito con la mira manuale della 2.0.0 (D29).
 EVENTI_DEL_CONTRATTO = (
-    "nuova_partita", "mira_avviata", "sparo", "colpito", "colpito_bonus", "a_terra", "livello_su", "bonus_appare",
+    "nuova_partita", "mira_avviata", "sparo", "colpito", "colpito_bonus", "a_terra", "bonus_appare",
     "bonus_uscito", "ultimo_colpo", "partita_finita", "in_classifica", "fuori_classifica", "pausa", "ripresa", "non_ora",
     "avvio", "uscita", "classifica", "statistiche", "guida", "manuale", "novita", "informazioni", "caffe", "pub", "volume",
     "impostazioni", "vai_alla_vista", "vai_alla_barra", "primo_piano", "errore",
@@ -51,9 +51,17 @@ EVENTI_DEL_CONTRATTO = (
     "mira_annullata",
     # La mira manuale (D29): il valore che arriva al capo della sua scala e si ferma; F6, che riporta il fuoco sulla Mira.
     "fine_scala", "vai_alla_mira",
+    # I trofei di PokerMachine (D34): il livello raggiunto, dal secondo al quattordicesimo e oltre, al posto del livello_su di
+    # tutti i livelli; e gli undici primati battuti.
+    *(f"livello_{n}" for n in range(2, 15)),
+    "primato_partita_piu_lunga", "primato_centri_in_una_partita", "primato_serie", "primato_mancato", "primato_precisione_globale",
+    "primato_punti_in_un_tiro", "primato_precisione_globale_media", "primato_vicino", "primato_precisione", "primato_livello",
+    "primato_punteggio",
 )
 # Gli eventi usciti con la mira manuale della 2.0.0 (D29), coi loro preset, che restano nella collezione.
 EVENTI_USCITI = {"valore_preso": "ciechino_valore_preso", "proiettile_perduto": "ciechino_proiettile_perduto"}
+# Il suono di tutti i livelli fino alla 2.1.0, uscito coi trofei di D34, il cui preset resta nella collezione.
+EVENTI_USCITI_COI_TROFEI = {"livello_su": "ciechino_livello_su"}
 # L'onda triangolare di Acusticator, il kind 3.
 ONDA_TRIANGOLARE = 3
 # Un buffer che arriva qui è saturo, o quasi: la sintesi taglia a 1, e il motore somma altre voci.
@@ -208,10 +216,14 @@ def test_un_preset_per_evento_e_mai_due_eventi_sullo_stesso():
     preset = list(suoni.EVENTI.values())
     assert len(set(preset)) == len(preset)
     assert suoni.EVENTI[crea_preset.EVENTO_DEL_CAFFE] == crea_preset.PRESET_DEL_CAFFE
+    trofei = {suoni.EVENTI[evento] for evento in crea_preset.EVENTI_DEI_TROFEI}
+    assert len(crea_preset.EVENTI_DEI_TROFEI) == len(trofei) == 24
     for evento, nome in suoni.EVENTI.items():
-        if evento != crea_preset.EVENTO_DEL_CAFFE:
+        if evento in crea_preset.EVENTI_DEI_TROFEI:
+            assert nome.startswith(crea_preset.PREFISSO_DEI_TROFEI), evento
+        elif evento != crea_preset.EVENTO_DEL_CAFFE:
             assert nome.startswith(crea_preset.PREFISSO) and nome in crea_preset.PRESET, evento
-    assert set(crea_preset.PRESET) == set(preset) - {crea_preset.PRESET_DEL_CAFFE}
+    assert set(crea_preset.PRESET) == set(preset) - {crea_preset.PRESET_DEL_CAFFE} - trofei
 
 
 def test_la_tabella_dei_preset_non_ha_problemi():
@@ -362,7 +374,7 @@ def test_gli_eventi_usciti_con_la_mira_manuale(creata, originale):
     """D29: il valore preso e il proiettile perduto non sono più eventi, né azioni, né preset della tabella dello strumento,
     che non li firma più; i loro preset restano nella collezione, perché ogni suono unico è patrimonio comune, e dal 22 novembre
     2026, GBUtils V312, senza la firma di Ciechino."""
-    for evento, nome in EVENTI_USCITI.items():
+    for evento, nome in {**EVENTI_USCITI, **EVENTI_USCITI_COI_TROFEI}.items():
         assert evento not in suoni.EVENTI and evento not in suoni.AZIONI, evento
         assert evento not in crea_preset.EVENTI_FREQUENTI, evento
         assert nome not in crea_preset.PRESET and nome not in crea_preset.nomi_da_firmare(), nome
@@ -370,7 +382,7 @@ def test_gli_eventi_usciti_con_la_mira_manuale(creata, originale):
         assert creata.dati[nome] == originale[nome], nome
         assert not crea_preset.firmato(creata.dati[nome]), nome
     vera = _leggi(crea_preset.percorso_condiviso())
-    for nome in EVENTI_USCITI.values():
+    for nome in {**EVENTI_USCITI, **EVENTI_USCITI_COI_TROFEI}.values():
         assert nome in vera and not crea_preset.firmato(vera[nome]), nome
 
 
@@ -401,6 +413,11 @@ def test_nessun_preset_degli_eventi_e_la_figura_trasposta_di_un_altro(creata):
     for i, a in enumerate(nomi):
         for b in nomi[i + 1:]:
             (kind_a, figura_a), (kind_b, figura_b) = figure[a], figure[b]
+            # I trofei dei livelli salgono apposta: i quattro Colore di PokerMachine, dal livello 3 al 6, sono la stessa figura
+            # su quattro note che salgono, ascoltati e scelti da Gabriele (D34).
+            serie = {suoni.EVENTI[f"livello_{n}"] for n in range(3, 7)}
+            if a in serie and b in serie:
+                continue
             if kind_a == kind_b and figura_a is not None and figura_b is not None and _stessa_figura(figura_a, figura_b):
                 coppie.append((a, b))
     assert not coppie, f"preset che sono la stessa figura trasposta: {coppie}"

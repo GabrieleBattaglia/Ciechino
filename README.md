@@ -79,7 +79,7 @@ Il pacchetto si compila con PyInstaller dalla ricetta Ciechino.spec, a cartella,
 
 Ciechino nasce in italiano, ma ogni testo per l'utente passa da lingua.py, con le funzioni _, ngettext e plurale, così si può tradurre senza toccare il programma. babel.cfg dice a pybabel quali file leggere; il modello dei testi si estrae con le parole chiave _, ngettext:1,2 e plurale:2,3, e con i commenti per i traduttori:
 
-    pybabel extract -F babel.cfg -k _ -k ngettext:1,2 -k plurale:2,3 --add-comments=Traduttori: --project=Ciechino --version=2.1.0 --copyright-holder="Gabriele Battaglia" --msgid-bugs-address=https://github.com/GabrieleBattaglia/Ciechino/issues -o locales/messages.pot .
+    pybabel extract -F babel.cfg -k _ -k ngettext:1,2 -k plurale:2,3 --add-comments=Traduttori: --project=Ciechino --version=2.2.0 --copyright-holder="Gabriele Battaglia" --msgid-bugs-address=https://github.com/GabrieleBattaglia/Ciechino/issues -o locales/messages.pot .
     pybabel init -i locales/messages.pot -d locales -l en
     pybabel update -i locales/messages.pot -d locales
     pybabel compile -d locales
@@ -90,7 +90,7 @@ Una traduzione è il file locales/CODICE/LC_MESSAGES/messages.po, dove CODICE è
 
 Ciechino scrive tutto accanto al programma: Ciechino - Classifica.json, la classifica dei cento migliori; Ciechino - Statistiche.json, le statistiche con i primati e le ultime partite; Ciechino - Impostazioni.json, il volume, la forma del proiettile, la scheda audio scelta, la lettura dei resoconti, l'uscita della sintesi e l'ultimo nome usato in classifica. L'uscita della sintesi non è la scheda audio, che si sceglie con Ctrl+Maiusc+X: dice chi legge i resoconti, automatica, oppure nvda, jaws o sapi5, la voce di Windows, e si cambia soltanto scrivendola nel file, a Ciechino chiuso. Ognuno si salva con la sua copia .bak, e un file rovinato non si sovrascrive mai: si mette da parte come .illeggibile. Accanto stanno anche i registri, Ciechino - Errori.log e i resoconti dei crash, Ciechino - Registri per il PUB.txt, quando lo prepari, e selected_language.json, la lingua scelta. Chi gioca dai sorgenti li trova nella cartella del repository: sono dati personali di chi gioca, e .gitignore li tiene tutti fuori da git, con le loro copie .bak, .tmp e .illeggibile, come in MeTeOra (decisione D15).
 
-I suoni degli eventi vengono dalla collezione comune Acu_Collection.json di GBUtils, con il prefisso ciechino_; l'elenco delle azioni con il loro preset è suoni_di_ciechino.txt. Le voci dei valori della mira, le loro tacche, i tick del tempo della mira, i bersagli e il proiettile li crea il motore audio di Ciechino mentre suonano. Tutti i numeri della meccanica di gioco, dalla cupola ai punti, stanno in costanti.py, per tararli giocando; il progetto e le decisioni stanno in docs/progetto.txt, l'idea di partenza in docs/idea_73.txt.
+I suoni degli eventi vengono dalla collezione comune Acu_Collection.json di GBUtils, con il prefisso ciechino_, salvo il caffè, che usa donazione, e i livelli e i primati, che suonano i trofei di PokerMachine; l'elenco delle azioni con il loro preset è suoni_di_ciechino.txt. Le voci dei valori della mira, le loro tacche, i tick del tempo della mira, i bersagli e il proiettile li crea il motore audio di Ciechino mentre suonano. Tutti i numeri della meccanica di gioco, dalla cupola ai punti, stanno in costanti.py, per tararli giocando; il progetto e le decisioni stanno in docs/progetto.txt, l'idea di partenza in docs/idea_73.txt.
 
 ## Licenza
 

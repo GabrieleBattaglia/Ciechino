@@ -75,7 +75,7 @@ from costanti import (
 )
 from lingua import _, plurale
 from motore_audio import VoceTono
-from sintesi import db_in_lineare, pan_della_direzione, parametri_del_puntatore, tacca_dell_asse, tick_del_tempo
+from sintesi import db_in_lineare, motore_della_potenza, pan_della_direzione, parametri_del_puntatore, tacca_dell_asse, tick_del_tempo
 from statistiche import NOMI_DELLE_FORME, NOMI_DELLE_PORTANTI
 
 # Il mezzo della cupola dei bersagli (D28), da cui partono e dove tornano le tratte: la sua distanza dal centro
@@ -424,11 +424,12 @@ def _testo_mira():
         _("La mira manuale, come in partita, ma senza sparare: prima il respiro che avvia la mira, coi tre valori al centro della loro scala. "
           "Poi il puntatore, il suono della mira, nel timbro del tuo proiettile: una voce sola che porta sempre tutti e tre i valori, la "
           "direzione nella posizione fra le orecchie, l'alzo nell'altezza della nota, da {basso} a {alto} hertz, e la potenza nel volume, "
-          "{decibel} decibel dal minimo al massimo.").format(basso=testi.intero(ALZO_FREQUENZE[0]), alto=testi.intero(ALZO_FREQUENZE[1]), decibel=testi.intero(-POTENZA_DB_MINIMO)),
+          "{decibel} decibel dal minimo al massimo, e nel suo motore: la nota salta su e giù, più lenta con la potenza bassa e più svelta "
+          "con quella alta.").format(basso=testi.intero(ALZO_FREQUENZE[0]), alto=testi.intero(ALZO_FREQUENZE[1]), decibel=testi.intero(-POTENZA_DB_MINIMO)),
         _("Qui si muove un valore alla volta, con gli altri due al centro. Prima la direzione, come tenendo giù la freccia destra e poi la "
           "sinistra: il puntatore va dal mezzo a tutto a destra, dove si ferma col suo colpo sordo, e poi fino a tutto a sinistra; poi l'alzo, "
           "con le frecce su e giù, la nota che sale fino in cima e scende fino in fondo; poi la potenza, con Fine e Home, che cresce fino al "
-          "pieno e cala fino al minimo, dove si sente ancora. Fra le due corse di un valore il puntatore resta acceso, molto più piano, "
+          "pieno e cala fino al minimo, dove si sente ancora, su una nota sola, col motore che accelera e rallenta. Fra le due corse di un valore il puntatore resta acceso, molto più piano, "
           "com'è in partita coi valori fermi."),
         # Traduttori: durata è come «3 secondi».
         _("Ogni valore percorre tutta la sua scala in {durata}, con una tacca a ogni decimo che attraversa, sempre più acuta verso il "
@@ -841,6 +842,7 @@ class Regia:
         for dal, al, _da, _a in programma:
             nodi += [dal, dal + SFUMATURA_STOP, al, al + SFUMATURA_STOP]
             livelli += [fermo, 1.0, 1.0, fermo]
+        fase = [0.0]
 
         def parametri(tempi_di_gioco, tempi_audio):
             tempi = np.atleast_1d(np.asarray(tempi_audio, dtype=float))
@@ -851,6 +853,12 @@ class Regia:
             valori = dict.fromkeys(PARAMETRI, PARTENZA_DELLA_MIRA)
             valori[parametro] = valore
             frequenze, pan, guadagni = parametri_del_puntatore(*(valori[nome] for nome in PARAMETRI))
+            # Il motore della potenza (D34), come in partita: con la potenza che corre, la nota di MOTORE_NOTA_HZ.
+            in_moto = np.zeros(tempi.shape, dtype=bool)
+            if parametro == "potenza":
+                for dal, al, _da, _a in programma:
+                    in_moto |= (tempi >= dal) & (tempi < al)
+            frequenze, fase[0] = motore_della_potenza(frequenze, valori["potenza"], in_moto, fase[0], fs)
             return frequenze, pan, guadagni * np.interp(tempi, nodi, livelli)
 
         ultima = round(programma[-1][1] * fs)
