@@ -120,6 +120,11 @@ GRUPPI = [
     (_("La finestra, i menu"), {
         "classifica": "ciechino_classifica",
         "statistiche": "ciechino_statistiche",
+        # La classifica che si scambia e l'azzeramento (D37, D38), scelti da Gabriele all'ascolto: la busta che parte verso destra,
+        # la classifica che arriva da sinistra e si posa, il contatore delle statistiche che torna a zero.
+        "esporta_classifica": "ciechino_esporta_classifica",
+        "importa_classifica": "ciechino_importa_classifica",
+        "azzera_statistiche": "ciechino_azzera_statistiche",
         "volume": "ciechino_volume",
         # La scelta della scheda audio (D20): un selettore che gira e si ferma. La scheda cambiata con
         # successo suona confermato, come ogni dialogo confermato con OK.
@@ -237,6 +242,9 @@ AZIONI = {
                            "automatica, se si apre"),
     "classifica": _("si apre la classifica dei migliori, con Ctrl+K o con Classifica del menu Partita"),
     "statistiche": _("si aprono le statistiche, con Ctrl+T o con Statistiche del menu Partita"),
+    "esporta_classifica": _("Esporta la classifica, dal menu Partita: il file della classifica è scritto, e la mail che lo porta si prepara"),
+    "importa_classifica": _("Importa una classifica, dal menu Partita: il file scelto è una classifica intatta, e le sue voci si fondono con la tua"),
+    "azzera_statistiche": _("Azzera le statistiche, dal menu Partita: dopo il sì alla domanda, le statistiche ripartono da zero"),
     "volume": _("Volume del menu Impostazioni, all'apertura e a ogni ritocco, al volume scritto nel campo"),
     "scheda_audio": _("si apre la scelta della scheda audio, con Ctrl+Maiusc+X o con Scheda audio del menu Impostazioni, appena Ciechino ha "
                       "riletto le schede"),
@@ -257,7 +265,7 @@ AZIONI = {
     "pub_aiuto": _("Chiedi aiuto al PUB, dal menu Aiuto"),
     "domanda": _("una domanda col sì e col no, come Ctrl+N, Azzera le statistiche o l'uscita con una partita in corso"),
     "confermato": _("un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, una mail del "
-                    "PUB o della classifica pronta, una classifica importata o le statistiche azzerate"),
+                    "PUB o della classifica pronta"),
     "annullato": _("un dialogo chiuso con Annulla o con Esc, il no a una domanda, una mail della classifica chiusa senza spedirla o una "
                    "classifica vuota da esportare"),
     "campo_da_correggere": _("OK in un dialogo con un campo da correggere, come un nome vuoto in classifica"),

@@ -33,7 +33,7 @@ from strumenti import crea_preset, elenco_suoni
 EVENTI_DEL_CONTRATTO = (
     "nuova_partita", "mira_avviata", "sparo", "colpito", "colpito_bonus", "a_terra", "bonus_appare",
     "bonus_uscito", "ultimo_colpo", "partita_finita", "in_classifica", "fuori_classifica", "pausa", "ripresa", "non_ora",
-    "avvio", "uscita", "classifica", "statistiche", "guida", "manuale", "novita", "informazioni", "caffe", "pub", "volume",
+    "avvio", "uscita", "classifica", "statistiche", "esporta_classifica", "importa_classifica", "azzera_statistiche", "guida", "manuale", "novita", "informazioni", "caffe", "pub", "volume",
     "impostazioni", "vai_alla_vista", "vai_alla_barra", "primo_piano", "errore",
     # Quelli che la finestra ha aggiunto scrivendosi: la riapertura, le notizie dell'avvio, i salvataggi, la sintesi, la
     # lingua, i file che mancano, il caffè, le due voci del PUB, i dialoghi e l'aggiornamento automatico.

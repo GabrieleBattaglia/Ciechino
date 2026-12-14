@@ -338,6 +338,33 @@ PRESET = {
                         "6 e un mi 6 più lungo, da sinistra a destra, in 220 ms. Va bene per dei conti, dei numeri che si sommano o un "
                         "resoconto di dati."),
     },
+    "ciechino_esporta_classifica": {
+        "score": [["c5", 0.05, 0.0, -0.1], ["p", 0.015, 0.0, -0.5], ["e5", 0.05, 0.35, -0.1], ["p", 0.015, 0.0, -0.5], ["g5", 0.05, 0.65, -0.1], ["g5.c6", 0.15, 0.9, -0.12]],
+        "kind": 3,
+        "adsr": [4.0, 20.0, 65.0, 30.0],
+        "descrizione": ("Ciechino, Esporta la classifica, nel menu Partita: la classifica che parte, come una busta spedita, onda "
+                        "triangolare, do 5, mi 5 e sol 5 staccati che vanno dal centro verso destra, poi una scivolata dal sol 5 al do "
+                        "6 tutta a destra, in 330 ms. Il suo rovescio è ciechino_importa_classifica. Va bene per un invio, "
+                        "un'esportazione o qualcosa che parte."),
+    },
+    "ciechino_importa_classifica": {
+        "score": [["c6.g5", 0.13, -0.85, -0.12], ["p", 0.025, 0.0, -0.5], ["e5", 0.05, -0.35, -0.1], ["p", 0.015, 0.0, -0.5], ["c6", 0.12, 0.0, -0.08]],
+        "kind": 1,
+        "adsr": [3.0, 25.0, 60.0, 30.0],
+        "descrizione": ("Ciechino, una classifica importata, dal menu Partita: la classifica di un altro che arriva e si posa, seno, "
+                        "una scivolata dal do 6 al sol 5 che viene da sinistra, poi mi 5 e un do 6 più lungo che si fermano al centro, "
+                        "in 340 ms. Il suo rovescio è ciechino_esporta_classifica. Va bene per un arrivo, un'importazione o dei dati "
+                        "ricevuti."),
+    },
+    "ciechino_azzera_statistiche": {
+        "score": [["e6", 0.02, 0.5, -0.1], ["p", 0.015, 0.0, -0.5], ["c#6", 0.02, 0.2, -0.1], ["p", 0.015, 0.0, -0.5], ["b5", 0.02, -0.1, -0.1], ["p", 0.015, 0.0, -0.5], ["a5", 0.02, -0.4, -0.1], ["p", 0.04, 0.0, -0.5], ["a4", 0.14, 0.0, -0.02]],
+        "kind": 1,
+        "adsr": [4.0, 40.0, 30.0, 26.0],
+        "descrizione": ("Ciechino, le statistiche azzerate, dal menu Partita: il contatore che torna a zero, il rovescio di "
+                        "ciechino_statistiche, tocchi di seno che scendono svelti, mi 6, do diesis 6, si 5 e la 5, da destra a "
+                        "sinistra, poi un la 4 più lungo al centro, come la rotella che si ferma sullo zero, in 300 ms. Va bene per un "
+                        "azzeramento, un contatore che riparte o una pagina pulita."),
+    },
     "ciechino_volume": {
         "score": [["a5", 0.22, 0.0, [-0.35, 0.05]]],
         "kind": 1,

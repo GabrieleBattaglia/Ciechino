@@ -2355,7 +2355,7 @@ def test_azzera_le_statistiche_dopo_il_si(finestra, sentiti, messaggi):
     conti = finestra.statistiche.dati["conti"]
     assert conti["partite_iniziate"] == 0 and conti["azzeramenti"] == 1
     assert _leggi(costanti.FILE_STATISTICHE)["conti"]["azzeramenti"] == 1
-    assert sentiti[-2:] == ["domanda", "confermato"]
+    assert sentiti[-2:] == ["domanda", "azzera_statistiche"]
     assert _ultime_righe(finestra, 1) == ["Statistiche azzerate: la prossima partita è la numero 1."]
     # Dopo un azzeramento gli Ascolti non si riaprono da soli all'avvio: le partite c'erano.
     assert finestra._partite_cominciate()
@@ -2396,7 +2396,7 @@ def test_esporta_la_classifica_senza_il_mapi(finestra, sentiti, monkeypatch):
     # Il percorso va negli appunti prima della finestra della mail, e il passo dell'allegato lo copia di nuovo.
     assert appunti == [percorso]
     assert [m[:3] for m in mail] == [("Esporta la classifica", "", "Ciechino top 100")] and mail[0][3][2][1] == percorso
-    assert sentiti == ["confermato"]
+    assert sentiti == ["esporta_classifica", "confermato"]
     conti = finestra.statistiche.dati["conti"]
     assert (conti["classifiche_esportate"], conti["mail_della_classifica"], conti["mail_al_pub_pronte"]) == (1, 1, 0)
     assert _ultime_righe(finestra, 2) == [
@@ -2436,7 +2436,7 @@ def test_esporta_la_classifica_col_mapi(finestra, sentiti, monkeypatch):
     assert _ultime_righe(finestra, 2) == ["Preparo in Mozilla Thunderbird la mail con la classifica allegata.",
                                           "La mail con la classifica allegata è in Mozilla Thunderbird: scegli il destinatario e spediscila tu, se non "
                                           "l'hai già fatto."]
-    assert sentiti[-1] == "confermato" and finestra.statistiche.dati["conti"]["mail_della_classifica"] == 1
+    assert sentiti[-2:] == ["esporta_classifica", "confermato"] and finestra.statistiche.dati["conti"]["mail_della_classifica"] == 1
     finestra._esegui(finestra.esporta_la_classifica)
     _aspetta_il_mapi(finestra)
     assert sentiti[-1] == "annullato" and _ultime_righe(finestra, 1) == [
@@ -2460,7 +2460,7 @@ def test_importa_una_classifica(finestra, sentiti, cartella_di_prova):
     righe = finestra.vista.GetValue().splitlines()
     assert "Il file porta 2 voci: 1 entra in classifica, 1 c'era già." in righe
     assert righe[-2].split()[:4] == ["[2]", "Ginny", "(2)", "500"] and righe[-1].split()[:3] == ["3", "Bruno", "(5)"]
-    assert sentiti[-1] == "confermato"
+    assert sentiti[-1] == "importa_classifica"
     conti = finestra.statistiche.dati["conti"]
     assert (conti["classifiche_importate"], conti["voci_importate"]) == (1, 1)
     # Lo stesso file di nuovo: niente entra, e la classifica non si riscrive.

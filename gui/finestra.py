@@ -1397,7 +1397,7 @@ class FinestraPrincipale(wx.Frame):
             self._ricevi(self._messaggi_in_attesa())
         self.statistiche.azzera()
         if self._salva_le_statistiche():
-            self.suoni.suona("confermato")
+            self.suoni.suona("azzera_statistiche")
         testo = _("Statistiche azzerate: la prossima partita è la numero 1.")
         self._in_coda(testo, testo)
 
@@ -1423,6 +1423,7 @@ class FinestraPrincipale(wx.Frame):
             self._in_coda(testo, testo)
             return
         self.statistiche.conta("classifiche_esportate")
+        self.suoni.suona("esporta_classifica")
         # Traduttori: {file} è il nome del file, come Ciechino top 100 2026-12-14.ciechino.
         testo = ngettext("Ho esportato la classifica, {n} voce, nel file {file}, nella cartella dei dati di Ciechino.",
                          "Ho esportato la classifica, {n} voci, nel file {file}, nella cartella dei dati di Ciechino.", len(voci)).format(
@@ -1545,7 +1546,7 @@ class FinestraPrincipale(wx.Frame):
             self._classifica_in_memoria = not salvata
         self.statistiche.conta("classifiche_importate")
         self.statistiche.conta("voci_importate", conti["entrate"])
-        self.suoni.suona("confermato" if salvata else "salvataggio_non_riuscito")
+        self.suoni.suona("importa_classifica" if salvata else "salvataggio_non_riuscito")
         testo = scambio.resoconto_dell_importazione(conti)
         self._in_coda(testo, testo)
         if conti["entrate"]:

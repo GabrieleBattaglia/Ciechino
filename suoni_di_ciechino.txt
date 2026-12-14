@@ -1,4 +1,4 @@
-I suoni di Ciechino e i loro preset nella collezione di GBUtils, da ritoccare con Acu_Maker: 83 suoni in 11 gruppi.
+I suoni di Ciechino e i loro preset nella collezione di GBUtils, da ritoccare con Acu_Maker: 86 suoni in 11 gruppi.
 Ogni riga dice l'azione che fa suonare il preset e, dopo i due punti, il suo nome. Il file lo scrive strumenti/elenco_suoni.py dalle tabelle di suoni.py: non va modificato a mano.
 La partita, l'inizio e la fine, 5 suoni.
 Comincia una partita nuova, con lo spazio quando nessuna partita è in corso, con Ctrl+N o con Nuova partita del menu Partita: ciechino_nuova_partita.
@@ -57,9 +57,12 @@ All'avvio, dopo il suono d'apertura: la volta scorsa Ciechino si è chiuso per u
 Un file dei dati, la classifica, le statistiche o le impostazioni, non si leggeva: Ciechino lo mette da parte e riparte dalla copia o da zero; o il file di una classifica da importare è rovinato o modificato, e Ciechino lo rifiuta: ciechino_dati_rovinati.
 La classifica, le statistiche o le impostazioni non si sono potute salvare, o il file della classifica esportata non si è potuto scrivere: ciechino_salvataggio_non_riuscito.
 La scheda audio scelta non c'è o non si apre, all'avvio o appena scelta con Ctrl+Maiusc+X, e Ciechino suona su quella automatica, se si apre: ciechino_scheda_non_aperta.
-La finestra, i menu, 19 suoni.
+La finestra, i menu, 22 suoni.
 Si apre la classifica dei migliori, con Ctrl+K o con Classifica del menu Partita: ciechino_classifica.
 Si aprono le statistiche, con Ctrl+T o con Statistiche del menu Partita: ciechino_statistiche.
+Esporta la classifica, dal menu Partita: il file della classifica è scritto, e la mail che lo porta si prepara: ciechino_esporta_classifica.
+Importa una classifica, dal menu Partita: il file scelto è una classifica intatta, e le sue voci si fondono con la tua: ciechino_importa_classifica.
+Azzera le statistiche, dal menu Partita: dopo il sì alla domanda, le statistiche ripartono da zero: ciechino_azzera_statistiche.
 Volume del menu Impostazioni, all'apertura e a ogni ritocco, al volume scritto nel campo: ciechino_volume.
 Si apre la scelta della scheda audio, con Ctrl+Maiusc+X o con Scheda audio del menu Impostazioni, appena Ciechino ha riletto le schede: ciechino_scheda_audio.
 Si aprono gli Ascolti, il tutorial audio, con Ascolti del menu Aiuto, o da soli all'avvio finché non si è giocata una partita: ciechino_ascolti.
@@ -79,7 +82,7 @@ Entra al PUB, dal menu Aiuto: ciechino_pub.
 Chiedi aiuto al PUB, dal menu Aiuto: ciechino_pub_aiuto.
 La finestra, i dialoghi, 4 suoni.
 Una domanda col sì e col no, come Ctrl+N, Azzera le statistiche o l'uscita con una partita in corso: ciechino_domanda.
-Un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, una mail del PUB o della classifica pronta, una classifica importata o le statistiche azzerate: ciechino_confermato.
+Un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, una mail del PUB o della classifica pronta: ciechino_confermato.
 Un dialogo chiuso con Annulla o con Esc, il no a una domanda, una mail della classifica chiusa senza spedirla o una classifica vuota da esportare: ciechino_annullato.
 OK in un dialogo con un campo da correggere, come un nome vuoto in classifica: ciechino_campo_da_correggere.
 La finestra, l'aggiornamento automatico, 7 suoni.

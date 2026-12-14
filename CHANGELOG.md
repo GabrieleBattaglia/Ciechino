@@ -2,6 +2,10 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.5.1] - 2026-12-14
+
+Le tre voci nuove del menu Partita hanno ciascuna il suo suono, scelto da Gabriele all'ascolto. Esporta la classifica suona la classifica che parte, come una busta spedita: tre note che salgono e vanno dal centro verso destra, poi una scivolata in alto, tutta a destra. Importa una classifica suona il suo rovescio, la classifica di un altro che arriva da sinistra e si posa al centro, quando le sue voci si fondono con la tua. Azzera le statistiche suona il contatore che torna a zero, il rovescio del suono delle statistiche: tocchi svelti che scendono da destra a sinistra e una nota grave che si ferma al centro, dopo il sì alla domanda. I suoni sono adesso 86 in tutto, in 11 gruppi.
+
 ## [2.5.0] - 2026-12-14
 
 La classifica si scambia, come ha chiesto Gabriele: due voci nuove nel menu Partita. Esporta la classifica scrive tutta la classifica in un file accanto ai dati di Ciechino, col nome Ciechino top 100 e la data, per esempio Ciechino top 100 2026-12-14.ciechino; il file è cifrato e sigillato, così nessuno lo legge con un altro programma, e se qualcuno lo modifica, anche di un solo carattere, Ciechino lo rifiuta. Poi prepara una mail con l'oggetto Ciechino top 100, il destinatario vuoto e il file già allegato, nel programma di posta che Windows usa per gli allegati, come Thunderbird o l'Outlook classico: il destinatario lo scegli tu, e la spedisci tu. Senza un programma così, come col nuovo Outlook, si apre la finestra della mail del PUB, col percorso del file negli appunti da incollare nella finestra Allega.
