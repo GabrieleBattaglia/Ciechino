@@ -20,9 +20,15 @@ Una voce è {"nome", "punteggio", "data" (ISO, ora locale), "livello", "tiri", "
 "durata_s", "precisione_globale"}; il file è {"formato": FORMATO_CLASSIFICA, "voci": [...]}. La
 precisione globale è una frazione da 0 a 1, o None nelle voci nate prima della 0.12.0, che non
 l'hanno: restano valide, e la loro riga dice n.d. invece di inventare un numero.
+Da D36 una voce può avere "partita", il numero della partita, che la griglia e l'annuncio scrivono
+fra tonde accanto al nome, come Gabry (7); da D38 "importata", vero per una voce arrivata da una
+classifica importata, la cui posizione si scrive fra quadre, come [10]. Le due chiavi ci sono solo
+quando valgono, così le voci di prima restano com'erano. impronta riconosce una voce in qualunque
+classifica, e unisci fonde quelle importate con le proprie, senza doppioni, nei POSTI_IN_CLASSIFICA.
 """
 
 import contextlib
+import hashlib
 import json
 import os
 import shutil
@@ -42,6 +48,12 @@ CAMPI_INTERI = ("livello", "tiri", "centri")
 CAMPI_DECIMALI = ("durata_s",)
 # La precisione globale media della partita (D26 e D27), che nelle voci vecchie manca.
 CAMPO_PRECISIONE = "precisione_globale"
+# Il numero della partita, da D36, e il segno della voce importata, da D38.
+CAMPO_NUMERO = "partita"
+CAMPO_IMPORTATA = "importata"
+# I campi che fanno l'impronta di una voce (D38): quelli che una partita non cambia mai, tutti interi o
+# testi, così l'impronta non dipende dagli arrotondamenti dei decimali.
+CAMPI_DELL_IMPRONTA = ("nome", "punteggio", "data", "livello", "tiri", "centri")
 # L'indice, fra le righe, della prima voce: davanti ci sono il titolo e l'intestazione delle colonne.
 PRIMA_VOCE = 2
 # Le colonne coi testi allineati a sinistra; le altre, i numeri, si allineano a destra.
@@ -287,7 +299,15 @@ def nuova_voce(nome, riepilogo, data=None):
     for campo in CAMPI_DECIMALI:
         voce[campo] = _decimale(riepilogo.get(campo))
     voce[CAMPO_PRECISIONE] = _frazione(riepilogo.get(CAMPO_PRECISIONE))
+    numero = _numero(riepilogo.get(CAMPO_NUMERO))
+    if numero is not None:
+        voce[CAMPO_NUMERO] = numero
     return voce
+
+
+def _numero(valore):
+    """Il numero di una partita, da 1, o None se manca o non è un numero intero positivo."""
+    return round(valore) if numero_valido(valore) and valore >= 1 else None
 
 
 def _intero(valore):
@@ -329,6 +349,11 @@ def _voce_pulita(grezza):
     for campo in CAMPI_DECIMALI:
         voce[campo] = _decimale(grezza.get(campo))
     voce[CAMPO_PRECISIONE] = _frazione(grezza.get(CAMPO_PRECISIONE))
+    numero = _numero(grezza.get(CAMPO_NUMERO))
+    if numero is not None:
+        voce[CAMPO_NUMERO] = numero
+    if grezza.get(CAMPO_IMPORTATA) is True:
+        voce[CAMPO_IMPORTATA] = True
     return voce
 
 
@@ -342,6 +367,12 @@ def _controlla(grezzi):
         raise ValueError(_("il file non contiene una classifica"))
     voci = [v for v in (_voce_pulita(g) for g in grezzi["voci"]) if v is not None]
     return _ordinate(voci)[:costanti.POSTI_IN_CLASSIFICA]
+
+
+def voci_del_file(grezzi):
+    """Le voci di un contenuto letto da un file, pulite e ordinate, al più POSTI_IN_CLASSIFICA, come le
+    legge carica; solleva ValueError se non contiene una classifica. La usa scambio.py (D38)."""
+    return _controlla(grezzi)
 
 
 def _percorso(percorso):
@@ -388,6 +419,57 @@ def inserisci(voci, voce):
     return voci[:costanti.POSTI_IN_CLASSIFICA], dove
 
 
+def impronta(voce):
+    """L'impronta di una voce, la stessa in ogni classifica in cui arriva (D38): riconosce una voce già
+    presente, che importando non entra due volte, e una propria tornata indietro nel file di un altro."""
+    campi = [voce.get(campo) for campo in CAMPI_DELL_IMPRONTA]
+    return hashlib.sha256(json.dumps(campi, ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def unisci(voci, importate):
+    """
+    Fonde le voci importate con quelle della classifica (D38), senza toccare le liste ricevute: quelle
+    che ci sono già, per impronta, restano fuori, le altre entrano segnate come importate, e la
+    classifica si riordina e si taglia ai POSTI_IN_CLASSIFICA. Restituisce (voci nuove, conti), coi
+    conti {"lette", "entrate", "doppioni", "fuori", "uscite"}: le voci del file, quelle entrate, quelle
+    che c'erano già, quelle nuove rimaste oltre l'ultimo posto e quelle della classifica che ne sono
+    uscite per far loro posto.
+    """
+    voci = list(voci)
+    presenti = {impronta(voce) for voce in voci}
+    nuove = []
+    for voce in importate:
+        chiave = impronta(voce)
+        if chiave in presenti:
+            continue
+        presenti.add(chiave)
+        nuove.append({**voce, CAMPO_IMPORTATA: True})
+    unite = _ordinate(voci + nuove)[:costanti.POSTI_IN_CLASSIFICA]
+    tenute = {id(voce) for voce in unite}
+    entrate = sum(1 for voce in nuove if id(voce) in tenute)
+    conti = {"lette": len(importate), "entrate": entrate, "doppioni": len(importate) - len(nuove), "fuori": len(nuove) - entrate,
+             "uscite": sum(1 for voce in voci if id(voce) not in tenute)}
+    return unite, conti
+
+
+def nome_mostrato(voce):
+    """Il nome come lo scrivono la griglia e l'annuncio: col numero della partita fra tonde, se la voce
+    ce l'ha (D36), come Gabry (7)."""
+    numero = voce.get(CAMPO_NUMERO)
+    if numero is None:
+        return voce["nome"]
+    # Traduttori: il nome in classifica col numero della partita, che conta le partite cominciate fino all'azzeramento delle statistiche.
+    return _("{nome} ({numero})").format(nome=voce["nome"], numero=testi.intero(numero))
+
+
+def _posizione_scritta(numero, voce):
+    """La posizione nella griglia, fra quadre per una voce importata (D38), come [10]."""
+    if voce.get(CAMPO_IMPORTATA):
+        # Traduttori: la posizione di una voce importata dalla classifica di un altro, nella colonna Pos della classifica.
+        return _("[{posizione}]").format(posizione=testi.intero(numero))
+    return testi.intero(numero)
+
+
 def _giorni(data, oggi):
     quando = _data(data)
     if quando is None:
@@ -411,7 +493,7 @@ def _celle(numero, voce, oggi):
     """I campi di una voce, scritti, nell'ordine delle colonne: la precisione col decimale, il tempo
     di gioco in cifre come un cronometro, l'età in giorni; n.d. per ciò che la voce non ha."""
     precisione = voce.get(CAMPO_PRECISIONE)
-    return [testi.intero(numero), voce["nome"], testi.intero(voce["punteggio"]), testi.intero(voce.get("livello", 0)),
+    return [_posizione_scritta(numero, voce), nome_mostrato(voce), testi.intero(voce["punteggio"]), testi.intero(voce.get("livello", 0)),
             testi.intero(voce.get("tiri", 0)), testi.intero(voce.get("centri", 0)),
             testi.percento(precisione, 1) if numero_valido(precisione) else _non_disponibile(),
             testi.durata_in_cifre(voce.get("durata_s"), vuoto=_non_disponibile()), testi.intero(max(0, _giorni(voce.get("data"), oggi)))]
@@ -469,6 +551,6 @@ def annuncio(voce, posizione):
     tiri, centri = voce.get("tiri", 0), voce.get("centri", 0)
     # Traduttori: l'annuncio a voce della voce appena entrata in classifica: «2. Gabry, 8.120 punti, livello 3, 30 tiri, 19 centri, precisione globale media 64,0%, 9 minuti e 41 secondi, nuova.».
     return _("{posizione}. {nome}, {punti}, livello {livello}, {tiri}, {centri}, {precisione}, {tempo}, nuova.").format(
-        posizione=posizione, nome=voce["nome"], punti=plurale(voce["punteggio"], "{n} punto", "{n} punti", come=testi.intero(voce["punteggio"])),
+        posizione=posizione, nome=nome_mostrato(voce), punti=plurale(voce["punteggio"], "{n} punto", "{n} punti", come=testi.intero(voce["punteggio"])),
         livello=testi.intero(voce.get("livello", 0)), tiri=plurale(tiri, "{n} tiro", "{n} tiri", come=testi.intero(tiri)),
         centri=plurale(centri, "{n} centro", "{n} centri", come=testi.intero(centri)), precisione=detta, tempo=testi.durata(voce.get("durata_s")))

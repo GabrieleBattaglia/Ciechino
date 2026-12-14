@@ -61,8 +61,10 @@ import impostazioni as modulo_impostazioni
 import istanza
 import lingua
 import percorsi
+import posta
 import pub
 import registro
+import scambio
 import schede
 import suoni as modulo_suoni
 import testi
@@ -311,6 +313,8 @@ class FinestraPrincipale(wx.Frame):
             self.avvisi_dei_dati.append(avviso)
         # Vero dopo un salvataggio della classifica non riuscito: allora vale quella in memoria, fino all'uscita.
         self._classifica_in_memoria = False
+        # La mail della classifica esportata che il programma di posta del MAPI sta preparando, da un filo a parte (D38).
+        self._mail_mapi_in_corso = False
         # Il motore nasce con la scheda delle impostazioni, lette qui sopra (D20).
         self.motore = motore if motore is not None else Motore(scelta=self.impostazioni["scheda"])
         if not self.motore.avviato:
@@ -400,6 +404,10 @@ class FinestraPrincipale(wx.Frame):
                 None,
                 Voce(_("&Classifica"), "Ctrl+K", self.mostra_classifica),
                 Voce(_("S&tatistiche"), "Ctrl+T", self.mostra_statistiche),
+                None,
+                Voce(_("Esp&orta la classifica..."), None, self.esporta_la_classifica),
+                Voce(_("&Importa una classifica..."), None, self.importa_una_classifica),
+                Voce(_("&Azzera le statistiche..."), None, self.azzera_le_statistiche),
                 None,
                 Voce(_("&Esci"), "Ctrl+Q", self.esci),
             )),
@@ -635,9 +643,10 @@ class FinestraPrincipale(wx.Frame):
         return self._avvio_libero.wait(attesa)
 
     def _partite_cominciate(self):
-        """Vero se le statistiche contano una partita cominciata, o se una partita è in corso adesso."""
+        """Vero se le statistiche contano una partita cominciata, o un azzeramento, che vuol dire partite
+        giocate prima (D37), o se una partita è in corso adesso."""
         conti = self.statistiche.dati.get("conti", {})
-        return bool(conti.get("partite_iniziate")) or bool(self.partita.in_corso())
+        return bool(conti.get("partite_iniziate")) or bool(conti.get("azzeramenti")) or bool(self.partita.in_corso())
 
     def _libera_l_avvio(self):
         """Gli Ascolti dell'avvio non aspettano più: la proposta dell'aggiornamento può arrivare."""
@@ -1365,6 +1374,187 @@ class FinestraPrincipale(wx.Frame):
         """Ctrl+T: le statistiche, a sezioni, una voce per riga, coi nomi dei suoni detti a parole."""
         self._lettura(_("Statistiche"), "\n".join(self.statistiche.righe(nomi_dei_suoni=modulo_suoni.AZIONI)), "statistiche")
 
+    def azzera_le_statistiche(self):
+        """
+        Partita, Azzera le statistiche (D37): dopo una domanda, col no già scelto, le statistiche ripartono da
+        zero, e con loro il numero delle partite in classifica (D36); la classifica resta com'è. Una partita
+        in corso si abbandona prima, come con Ctrl+N, e non entra in classifica, come ogni partita abbandonata.
+        """
+        in_corso = self.partita.in_corso()
+        if in_corso:
+            domanda = _("Una partita è in corso: la abbandoni e azzeri tutte le statistiche? Conti, primati e ultime partite ripartono da "
+                        "zero, e il numero delle partite da 1; la classifica resta com'è.")
+        else:
+            domanda = _("Azzeri tutte le statistiche? Conti, primati e ultime partite ripartono da zero, e il numero delle partite da 1; "
+                        "la classifica resta com'è.")
+        if not self._domanda(domanda):
+            return
+        # Prima la partita: quella in corso si abbandona, e la fine che aspetta il tonfo arriva, così i loro
+        # conti finiscono nelle statistiche che si azzerano.
+        if in_corso:
+            self._ricevi(self.partita.abbandona())
+        else:
+            self._ricevi(self._messaggi_in_attesa())
+        self.statistiche.azzera()
+        if self._salva_le_statistiche():
+            self.suoni.suona("confermato")
+        testo = _("Statistiche azzerate: la prossima partita è la numero 1.")
+        self._in_coda(testo, testo)
+
+    # La classifica che si scambia (D38): il file sigillato e la sua mail, poi il file di un altro.
+
+    def esporta_la_classifica(self):
+        """
+        Partita, Esporta la classifica (D38): tutta la classifica in un file cifrato e sigillato, accanto ai
+        dati, col nome Ciechino top 100 e la data; poi la mail che lo porta, da completare e spedire.
+        """
+        voci, _avviso = self._classifica_attuale()
+        if not voci:
+            self.suoni.suona("annullato")
+            testo = _("La classifica è vuota: non c'è niente da esportare.")
+            self._in_coda(testo, testo)
+            return
+        percorso = scambio.percorso_d_esportazione()
+        try:
+            scambio.esporta(voci, percorso)
+        except OSError as errore:
+            self.suoni.suona("salvataggio_non_riuscito")
+            testo = _("Non riesco a scrivere il file della classifica: {errore}.").format(errore=errore.strerror or errore)
+            self._in_coda(testo, testo)
+            return
+        self.statistiche.conta("classifiche_esportate")
+        # Traduttori: {file} è il nome del file, come Ciechino top 100 2026-12-14.ciechino.
+        testo = ngettext("Ho esportato la classifica, {n} voce, nel file {file}, nella cartella dei dati di Ciechino.",
+                         "Ho esportato la classifica, {n} voci, nel file {file}, nella cartella dei dati di Ciechino.", len(voci)).format(
+            n=testi.intero(len(voci)), file=os.path.basename(percorso))
+        self._in_coda(testo, testo)
+        self._salva_le_statistiche()
+        self._mail_della_classifica(percorso, len(voci))
+
+    def _mail_della_classifica(self, percorso, quante):
+        """
+        La mail col file allegato: col programma di posta del MAPI, da un filo a parte, perché il MAPI
+        blocca finché il programma di posta non restituisce il controllo; senza, o se il MAPI fallisce,
+        la finestra della mail di GBwx, col percorso del file negli appunti.
+        """
+        mail = scambio.mail_della_classifica(percorso, quante)
+        programma = posta.programma_mapi()
+        if programma is None or self._mail_mapi_in_corso:
+            self._finestra_della_mail_della_classifica(mail, percorso)
+            return
+        self._mail_mapi_in_corso = True
+        # Traduttori: {programma} è il programma di posta, come Mozilla Thunderbird.
+        testo = _("Preparo in {programma} la mail con la classifica allegata.").format(programma=programma)
+        self._in_coda(testo, testo)
+
+        def lavoro():
+            codice = posta.prepara(mail["oggetto"], mail["corpo"], percorso)
+            wx.CallAfter(self._mail_mapi_finita, codice, mail, percorso, programma)
+
+        threading.Thread(target=lavoro, name="mail della classifica", daemon=True).start()
+
+    def _mail_mapi_finita(self, codice, mail, percorso, programma):
+        """Il MAPI ha restituito il controllo: la mail presa dal programma di posta, chiusa senza spedirla, o il ripiego."""
+        self._mail_mapi_in_corso = False
+        if self.chiusa:
+            return
+        if codice == posta.SUCCESSO:
+            self.statistiche.conta("mail_della_classifica")
+            self.suoni.suona("confermato")
+            testo = _("La mail con la classifica allegata è in {programma}: scegli il destinatario e spediscila tu, se non l'hai già fatto.").format(
+                programma=programma)
+        elif codice == posta.ANNULLATA:
+            self.suoni.suona("annullato")
+            testo = _("La mail con la classifica è stata chiusa senza spedirla; il file resta nella cartella dei dati di Ciechino.")
+        else:
+            registro.scrivi(f"MAPISendMailW con {programma}: codice {codice}, ripiego sulla finestra della mail.")
+            self._finestra_della_mail_della_classifica(mail, percorso)
+            return
+        self._in_coda(testo, testo)
+
+    def _finestra_della_mail_della_classifica(self, mail, percorso):
+        """La finestra della mail di GBwx, col percorso del file già negli appunti, da incollare nella finestra Allega."""
+        self._negli_appunti(percorso)
+        self._mail_al_pub(mail, _("La mail con la classifica è pronta: allegale il file, scegli il destinatario e spediscila tu."),
+                          _("Esporta la classifica: la mail non è stata preparata; il file resta nella cartella dei dati di Ciechino."),
+                          conto="mail_della_classifica")
+
+    def _negli_appunti(self, testo):
+        """Mette il testo negli appunti, dove resta anche a Ciechino chiuso."""
+        if wx.TheClipboard.Open():
+            try:
+                wx.TheClipboard.SetData(wx.TextDataObject(testo))
+                wx.TheClipboard.Flush()
+            finally:
+                wx.TheClipboard.Close()
+
+    def importa_una_classifica(self):
+        """
+        Partita, Importa una classifica (D38): il dialogo di Windows per scegliere il file; se il sigillo è
+        intatto le sue voci si fondono con la classifica, senza doppioni e nei posti che ci sono, con la
+        posizione fra quadre. Il resoconto dice quante ne sono entrate, poi la classifica va in coda alla vista.
+        """
+        if self._nome_in_attesa is not None:
+            # La voce che aspetta il nome entrerà nella classifica di adesso: importare prima la cancellerebbe.
+            self.suoni.suona("annullato")
+            testo = _("Prima scrivi il nome della partita appena entrata in classifica, poi importa.")
+            self._in_coda(testo, testo)
+            return
+        cartella = os.path.join(os.path.expanduser("~"), "Downloads")
+        if not os.path.isdir(cartella):
+            cartella = os.path.dirname(percorsi.percorso_dati(costanti.FILE_CLASSIFICA))
+        # Traduttori: i tipi di file del dialogo Importa una classifica: la descrizione, poi lo schema fra le barre verticali, da non tradurre.
+        tipi = _("Classifiche di Ciechino (*{estensione})|*{estensione}|Tutti i file (*.*)|*.*").format(estensione=scambio.ESTENSIONE)
+        dialogo = wx.FileDialog(self, _("Importa una classifica"), defaultDir=cartella, wildcard=tipi, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            scelto = self._modale(dialogo) == wx.ID_OK
+            percorso = dialogo.GetPath()
+        finally:
+            dialogo.Destroy()
+        if not scelto or not percorso:
+            self.suoni.suona("annullato")
+            testo = _("Importa una classifica: nessun file scelto.")
+            self._in_coda(testo, testo)
+            return
+        self._importa(percorso)
+
+    def _importa(self, percorso):
+        """Legge il file scelto e fonde le sue voci con la classifica."""
+        file = os.path.basename(percorso)
+        try:
+            importate = scambio.importa(percorso)
+        except scambio.FileNonValido as errore:
+            self.statistiche.conta("importazioni_rifiutate")
+            self._salva_le_statistiche()
+            self.suoni.suona("dati_rovinati")
+            # Traduttori: {file} è il nome del file scelto, {motivo} perché non si importa, come «il file è rovinato o è stato modificato».
+            testo = _("Non importo {file}: {motivo}.").format(file=file, motivo=errore)
+            self._in_coda(testo, testo)
+            return
+        except OSError as errore:
+            self.suoni.suona("file_mancante")
+            testo = _("Non riesco a leggere {file}: {errore}.").format(file=file, errore=errore.strerror or errore)
+            self._in_coda(testo, testo)
+            return
+        voci, _avviso = self._classifica_attuale()
+        unite, conti = classifica.unisci(voci, importate)
+        salvata = True
+        if conti["entrate"]:
+            salvata = classifica.salva(unite)
+            self._voci_della_classifica = unite
+            self._classifica_in_memoria = not salvata
+        self.statistiche.conta("classifiche_importate")
+        self.statistiche.conta("voci_importate", conti["entrate"])
+        self.suoni.suona("confermato" if salvata else "salvataggio_non_riuscito")
+        testo = scambio.resoconto_dell_importazione(conti)
+        self._in_coda(testo, testo)
+        if conti["entrate"]:
+            self._in_coda(classifica.righe(unite))
+        if not salvata:
+            testo = _("La classifica non si è potuta salvare: le voci importate valgono fino all'uscita.")
+            self._in_coda(testo, testo)
+        self._salva_le_statistiche()
+
     # Le impostazioni.
 
     def _prova_il_volume(self, valore):
@@ -1794,8 +1984,9 @@ class FinestraPrincipale(wx.Frame):
         if pronta and spuntata[0]:
             self.statistiche.conta("registri_al_pub")
 
-    def _mail_al_pub(self, mail, pronta, annullata, casella=None):
-        """La finestra di GBwx che prepara la mail; la vista dice se è pronta o se si è chiusa prima, col suono dell'annullamento."""
+    def _mail_al_pub(self, mail, pronta, annullata, casella=None, conto="mail_al_pub_pronte"):
+        """La finestra di GBwx che prepara la mail; la vista dice se è pronta o se si è chiusa prima, col suono dell'annullamento.
+        conto è il contatore delle mail pronte: da D38 la usa anche la mail della classifica."""
         from GBwx import finestra_mail
 
         self._modali += 1
@@ -1807,7 +1998,7 @@ class FinestraPrincipale(wx.Frame):
             self._modali -= 1
             self._dopo_un_modale()
         if riuscita:
-            self.statistiche.conta("mail_al_pub_pronte")
+            self.statistiche.conta(conto)
             self.suoni.suona("confermato")
         else:
             self.suoni.suona("annullato")

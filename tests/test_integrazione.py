@@ -756,8 +756,9 @@ def test_una_partita_intera_nella_finestra_vera(app_wx, preset_finti, messaggi_w
         # La durata non conta né la pausa né le attese della palestra, una dopo ogni tiro tranne l'ultimo (D22).
         assert tavolo.in_attesa > 0
         durata = round(fine - inizio - in_pausa - tavolo.in_attesa, 1)
+        # La prima partita delle statistiche ha il numero 1 (D36).
         riepilogo = {"punteggio": totale, "livello": 2, "tiri": tiri, "centri": CENTRI_PER_LIVELLO, "durata_s": durata,
-                     "precisione_globale": _media_globale(tavolo)}
+                     "precisione_globale": _media_globale(tavolo), "partita": 1}
         assert nuovi[1].dati == riepilogo == partita.riepilogo()
         assert nuovi[1].annuncio == f"Partita finita, {testi.intero(totale)} punti."
         # Il suono della classifica segue quello della fine, in fila, staccato: partiti insieme si fonderebbero. Da D24 arriva coi messaggi
@@ -787,9 +788,10 @@ def test_una_partita_intera_nella_finestra_vera(app_wx, preset_finti, messaggi_w
         assert len(voci) == 1
         assert {chiave: voci[0][chiave] for chiave in ("nome", *riepilogo)} == {"nome": NOME, **riepilogo}
         righe_della_classifica = classifica.righe(voci, nuova=1)
-        # D27: la riga della griglia dice tutti i campi della partita, in colonna, e finisce con nuova.
+        # D27: la riga della griglia dice tutti i campi della partita, in colonna, e finisce con nuova; da D36
+        # il nome ha accanto, fra tonde, il numero della partita.
         nuova = righe_della_classifica[classifica.PRIMA_VOCE]
-        assert nuova.split() == ["1", NOME, testi.intero(totale), "2", str(tiri), str(CENTRI_PER_LIVELLO), testi.percento(riepilogo["precisione_globale"], 1),
+        assert nuova.split() == ["1", NOME, "(1)", testi.intero(totale), "2", str(tiri), str(CENTRI_PER_LIVELLO), testi.percento(riepilogo["precisione_globale"], 1),
                                  testi.durata_in_cifre(riepilogo["durata_s"]), "0", "nuova"]
         assert _riga_del_cursore(finestra.vista) == (nuova, 0)
         assert _leggi(costanti.FILE_IMPOSTAZIONI)["ultimo_nome"] == NOME
@@ -885,7 +887,7 @@ def test_una_partita_col_motore_muto(app_wx, preset_finti, messaggi_wx, nomi, vo
         assert partita.fase == "finita" and [m.tipo for m in nuovi] == ["resoconto", "fine"]
         # Le attese della palestra (D22) non contano nella durata.
         riepilogo = {"punteggio": totale, "livello": 1, "tiri": COLPI_INIZIALI + 1, "centri": 1, "durata_s": round(tavolo.risolto_alle - inizio - tavolo.in_attesa, 1),
-                     "precisione_globale": _media_globale(tavolo)}
+                     "precisione_globale": _media_globale(tavolo), "partita": 1}
         assert partita.riepilogo() == riepilogo == nuovi[-1].dati
         assert len(nomi) == 1
         voci = _leggi(costanti.FILE_CLASSIFICA)["voci"]

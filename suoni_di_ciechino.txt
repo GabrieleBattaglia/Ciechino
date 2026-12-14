@@ -54,8 +54,8 @@ Ciechino si chiude per riaprirsi subito, dopo il sì alla domanda che segue la s
 Si apre Ciechino mentre è già aperto, e la finestra aperta torna in primo piano: ciechino_primo_piano.
 Un errore imprevisto: ciechino_errore.
 All'avvio, dopo il suono d'apertura: la volta scorsa Ciechino si è chiuso per un errore grave, e la vista dice dov'è il resoconto: ciechino_crash_precedente.
-Un file dei dati, la classifica, le statistiche o le impostazioni, non si leggeva: Ciechino lo mette da parte e riparte dalla copia o da zero: ciechino_dati_rovinati.
-La classifica, le statistiche o le impostazioni non si sono potute salvare: ciechino_salvataggio_non_riuscito.
+Un file dei dati, la classifica, le statistiche o le impostazioni, non si leggeva: Ciechino lo mette da parte e riparte dalla copia o da zero; o il file di una classifica da importare è rovinato o modificato, e Ciechino lo rifiuta: ciechino_dati_rovinati.
+La classifica, le statistiche o le impostazioni non si sono potute salvare, o il file della classifica esportata non si è potuto scrivere: ciechino_salvataggio_non_riuscito.
 La scheda audio scelta non c'è o non si apre, all'avvio o appena scelta con Ctrl+Maiusc+X, e Ciechino suona su quella automatica, se si apre: ciechino_scheda_non_aperta.
 La finestra, i menu, 19 suoni.
 Si apre la classifica dei migliori, con Ctrl+K o con Classifica del menu Partita: ciechino_classifica.
@@ -72,15 +72,15 @@ F1, la guida ai comandi, dal menu Aiuto: ciechino_guida.
 Maiusc+F1, il manuale, dal menu Aiuto: ciechino_manuale.
 F2, le novità della versione, dal menu Aiuto: ciechino_novita.
 F3, le informazioni sul programma, dal menu Aiuto: ciechino_informazioni.
-Il manuale o il file delle novità non c'è, o non si apre: ciechino_file_mancante.
+Il manuale o il file delle novità non c'è, o non si apre, o non si legge il file scelto per importare una classifica: ciechino_file_mancante.
 Offrimi un caffè, dal menu Aiuto: donazione.
 Dona con PayPal, nell'invito al caffè: si apre PayPal nel browser: ciechino_caffe_paypal.
 Entra al PUB, dal menu Aiuto: ciechino_pub.
 Chiedi aiuto al PUB, dal menu Aiuto: ciechino_pub_aiuto.
 La finestra, i dialoghi, 4 suoni.
-Una domanda col sì e col no, come Ctrl+N o l'uscita con una partita in corso: ciechino_domanda.
-Un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, o una mail del PUB pronta: ciechino_confermato.
-Un dialogo chiuso con Annulla o con Esc, o il no a una domanda: ciechino_annullato.
+Una domanda col sì e col no, come Ctrl+N, Azzera le statistiche o l'uscita con una partita in corso: ciechino_domanda.
+Un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, una mail del PUB o della classifica pronta, una classifica importata o le statistiche azzerate: ciechino_confermato.
+Un dialogo chiuso con Annulla o con Esc, il no a una domanda, una mail della classifica chiusa senza spedirla o una classifica vuota da esportare: ciechino_annullato.
 OK in un dialogo con un campo da correggere, come un nome vuoto in classifica: ciechino_campo_da_correggere.
 La finestra, l'aggiornamento automatico, 7 suoni.
 All'avvio del programma compilato, su GitHub c'è una versione nuova, e la proposta si apre: ciechino_aggiornamento_disponibile.

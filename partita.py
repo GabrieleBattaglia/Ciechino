@@ -280,6 +280,8 @@ class Partita:
         self.orologio = time.monotonic if orologio is None else orologio
         self.proiettile_scelto = _forma_del_proiettile(PROIETTILE_FORMA if proiettile is None else proiettile)
         self.proiettile = self.proiettile_scelto
+        # Il numero della partita in corso o dell'ultima, per la classifica (D36): None prima della prima.
+        self.numero = None
         if statistiche is not None:
             suoni.conta = statistiche.suono
         # Le tacche dei tre valori si preparano una volta sola, mono: sintetizzarle a ogni tasto farebbe
@@ -382,14 +384,15 @@ class Partita:
         return portanti_senza(self.proiettile)
 
     def riepilogo(self):
-        """{"punteggio", "livello", "tiri", "centri", "durata_s", "precisione_globale"} della partita in
-        corso o dell'ultima; la durata è quella vera, senza le pause, al decimo di secondo, e la
+        """{"punteggio", "livello", "tiri", "centri", "durata_s", "precisione_globale", "partita"} della
+        partita in corso o dell'ultima; la durata è quella vera, senza le pause, al decimo di secondo, e la
         precisione globale è la media dei tiri che l'hanno (D26), al decimillesimo, i perduti a zero,
-        o None prima del primo tiro: va nelle statistiche e, da D27, in classifica."""
+        o None prima del primo tiro: va nelle statistiche e, da D27, in classifica. partita è il suo
+        numero, da D36, che la classifica scrive fra tonde accanto al nome."""
         durata = self._durata if self._durata is not None else self._durata_adesso()
         media = round(self._somma_globale / self._tiri_globali, 4) if self._tiri_globali else None
         return {"punteggio": self.punti, "livello": self.livello, "tiri": self.tiri, "centri": self.centri, "durata_s": round(durata, 1),
-                "precisione_globale": media}
+                "precisione_globale": media, "partita": self.numero}
 
     def righe_della_barra(self):
         """Le righe della barra di stato, da resoconti.righe_della_barra; nella mira coi tre valori, come
@@ -443,6 +446,7 @@ class Partita:
             dopo_l_esito = self._fine_degli_avvisi + self._lunghezza_degli_esiti() + self._stacco()
         self._avviso("nuova_partita", dopo_l_esito)
         self._conta("partite_iniziate")
+        self.numero = self._numero_della_partita()
         self._conta(CONTI_DEL_PROIETTILE[self.proiettile])
         self.fase = "ascolto"
         messaggi.append(resoconti.inizio_partita(self.livello, self.riserva))
@@ -817,6 +821,14 @@ class Partita:
         conta = self.suoni.conta
         if conta is not None and evento is not None:
             conta(evento)
+
+    def _numero_della_partita(self):
+        """Il numero della partita appena cominciata, il conto delle partite iniziate nelle statistiche,
+        che riparte da 1 soltanto quando le statistiche si azzerano (D36); None senza statistiche."""
+        dati = getattr(self.statistiche, "dati", None)
+        conti = dati.get("conti") if isinstance(dati, dict) else None
+        numero = conti.get("partite_iniziate") if isinstance(conti, dict) else None
+        return numero if isinstance(numero, int) and not isinstance(numero, bool) and numero > 0 else None
 
     def _conta(self, chiave, quanti=1):
         """Un contatore delle statistiche, se ci sono."""

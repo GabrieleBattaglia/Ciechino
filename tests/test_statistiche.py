@@ -589,3 +589,33 @@ def test_i_conti_delle_partite_per_forma_del_proiettile_hanno_un_etichetta():
 
     assert set(partita.CONTI_DEL_PROIETTILE) == set(costanti.PROIETTILE_FORME)
     assert set(partita.CONTI_DEL_PROIETTILE.values()) <= set(statistiche.CHIAVI_DEI_CONTI)
+
+
+# L'azzeramento (D37) e i conti della classifica che si scambia (D38).
+
+def test_l_azzeramento_riparte_da_zero_e_conta_se_stesso():
+    orologio = Orologio()
+    s = statistiche.Statistiche(ora=orologio)
+    for chiave in ("partite_iniziate", "tiri", "classifiche_esportate"):
+        s.conta(chiave, 5)
+    orologio.quando = datetime(2026, 12, 14, 22, 0)
+    s.azzera()
+    assert s.dati["dal"] == "2026-12-14T22:00:00"
+    assert s.dati["conti"]["azzeramenti"] == 1
+    assert all(valore == 0 for chiave, valore in s.dati["conti"].items() if chiave != "azzeramenti")
+    s.azzera()
+    assert s.dati["conti"]["azzeramenti"] == 2
+    righe = s.righe(oggi=datetime(2026, 12, 14, 22, 0))
+    assert "Azzeramenti delle statistiche: 2." in righe
+
+
+def test_i_conti_della_classifica_che_si_scambia_hanno_le_loro_righe():
+    s = nuove()
+    etichette = {"classifiche_esportate": "Classifiche esportate: 1.", "mail_della_classifica": "Mail con la classifica allegata preparate: 1.",
+                 "classifiche_importate": "Classifiche importate: 1.", "voci_importate": "Voci entrate in classifica importando: 1.",
+                 "importazioni_rifiutate": "File di classifica rifiutati: 1."}
+    for chiave in etichette:
+        assert chiave in statistiche.CHIAVI_DEI_CONTI
+        s.conta(chiave)
+    righe = s.righe(oggi=datetime(2026, 11, 19, 18, 3))
+    assert all(riga in righe for riga in etichette.values())

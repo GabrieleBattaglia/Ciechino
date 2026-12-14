@@ -415,3 +415,58 @@ def test_pulisci_nome():
 
 def test_salva_su_cartella_che_non_ce(tmp_path):
     assert not classifica.salva([voce("Gabry", 1)], str(tmp_path / "manca" / "classifica.json"))
+
+
+# Il numero della partita (D36) e le voci importate (D38).
+
+def test_la_voce_nuova_tiene_il_numero_della_partita():
+    riepilogo = {"punteggio": 800, "livello": 2, "tiri": 14, "centri": 6, "durata_s": 120.0, "precisione_globale": 0.5}
+    assert classifica.nuova_voce("Gabry", {**riepilogo, "partita": 7}, data="2026-12-14T10:00:00")["partita"] == 7
+    # Senza numero, o con un numero che non lo è, la chiave non c'è: le voci restano come prima di D36.
+    for numero in (None, 0, -3, True, "7", float("nan")):
+        assert "partita" not in classifica.nuova_voce("Gabry", {**riepilogo, "partita": numero})
+
+
+def test_il_file_tiene_numero_e_segno_di_importata(cartella_di_prova):
+    voci = [voce("Gabry", 900, partita=12), voce("Ginny", 800, importata=True, partita=2), voce("Bruno", 700, importata="sì", partita=0)]
+    assert classifica.salva(voci)
+    lette, avviso = classifica.carica()
+    assert avviso is None
+    assert [(v.get("partita"), v.get("importata")) for v in lette] == [(12, None), (2, True), (None, None)]
+    assert "importata" not in lette[2] and "partita" not in lette[2]
+
+
+def test_la_griglia_col_numero_fra_tonde_e_la_posizione_fra_quadre():
+    voci = [voce("Gabry", 900, partita=12), voce("Ginny", 800, importata=True, partita=2), voce("Bruno", 700)]
+    righe = classifica.righe(voci, oggi=datetime(2026, 11, 10, 18))
+    prima, seconda, terza = (righe[classifica.PRIMA_VOCE + i].split() for i in range(3))
+    assert prima[:4] == ["1", "Gabry", "(12)", "900"]
+    assert seconda[:4] == ["[2]", "Ginny", "(2)", "800"]
+    assert terza[:3] == ["3", "Bruno", "700"]
+    # Le colonne restano allineate: la posizione fra quadre allarga la sua colonna.
+    assert len({riga.index("900") if "900" in riga else riga.index("800") if "800" in riga else riga.index("700")
+                for riga in righe[classifica.PRIMA_VOCE:]}) == 1
+    assert classifica.nome_mostrato(voci[0]) == "Gabry (12)" and classifica.nome_mostrato(voci[2]) == "Bruno"
+    assert classifica.annuncio(voci[0], 1).startswith("1. Gabry (12), 900 punti, ")
+
+
+def test_l_impronta_riconosce_la_stessa_voce():
+    base = voce("Gabry", 900, partita=12)
+    assert classifica.impronta(base) == classifica.impronta({**base, "importata": True, "durata_s": 1.0, "partita": 3})
+    for diversa in ({**base, "nome": "gabry"}, {**base, "punteggio": 901}, {**base, "data": "2026-11-10T12:00:01"}, {**base, "tiri": 11}):
+        assert classifica.impronta(diversa) != classifica.impronta(base)
+
+
+def test_unisci_senza_doppioni_nei_posti_che_ci_sono(monkeypatch):
+    monkeypatch.setattr(costanti, "POSTI_IN_CLASSIFICA", 4)
+    mie = [voce("Gabry", 900), voce("Gab", 500), voce("Gabriele", 100)]
+    importate = [voce("Gab", 500), voce("Ginny", 700), voce("Bruno", 50), voce("Ada", 900, "2026-11-11T12:00:00"), voce("Eva", 600)]
+    originali = [dict(v) for v in mie]
+    unite, conti = classifica.unisci(mie, importate)
+    assert mie == originali
+    # A pari punti resta davanti chi c'era prima, anche fra le importate.
+    assert [(v["nome"], v.get("importata", False)) for v in unite] == [("Gabry", False), ("Ada", True), ("Ginny", True), ("Eva", True)]
+    assert conti == {"lette": 5, "entrate": 3, "doppioni": 1, "fuori": 1, "uscite": 2}
+    # Lo stesso file importato due volte non porta niente: tre voci c'erano già, e Gab, uscita la prima volta, resta fuori con Bruno.
+    di_nuovo, conti = classifica.unisci(unite, importate)
+    assert di_nuovo == unite and conti == {"lette": 5, "entrate": 0, "doppioni": 3, "fuori": 2, "uscite": 0}

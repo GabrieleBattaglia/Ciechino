@@ -606,12 +606,13 @@ def test_la_classifica_ricca_della_0_12_0_nei_documenti():
     CHANGELOG e il README dicono la griglia, e il CHANGELOG anche le voci vecchie senza precisione."""
     manuale, readme, changelog = _leggi("manuale.html"), _leggi("README.md"), _leggi("CHANGELOG.md")
     voci = [
+        # Da D36 col numero della partita, e da D38 Anna è una voce importata, di una versione che il numero non l'aveva.
         {"nome": "Gabry", "punteggio": 12340, "data": "2026-11-17T10:00:00", "livello": 4, "tiri": 37, "centri": 25, "durata_s": 725.0,
-         "precisione_globale": 0.7134},
+         "precisione_globale": 0.7134, "partita": 57},
         {"nome": "Mario", "punteggio": 8120, "data": "2026-11-20T10:00:00", "livello": 3, "tiri": 30, "centri": 19, "durata_s": 581.0,
-         "precisione_globale": 0.64},
+         "precisione_globale": 0.64, "partita": 8},
         {"nome": "Anna", "punteggio": 5002, "data": "2026-11-09T10:00:00", "livello": 2, "tiri": 21, "centri": 12, "durata_s": 373.0,
-         "precisione_globale": None},
+         "precisione_globale": None, "importata": True},
     ]
     esempio = re.search(r"<pre>(.*?)</pre>", manuale, re.DOTALL)
     assert esempio and esempio.group(1).splitlines() == classifica.righe(voci, oggi=date(2026, 11, 20))

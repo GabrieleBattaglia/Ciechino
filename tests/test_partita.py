@@ -1438,8 +1438,9 @@ def test_tiri_a_vuoto_fino_alla_fine(banco):
     assert [m.tipo for m in messaggi] == ["resoconto", "fine"]
     assert messaggi[0].annuncio == f"A vuoto, riserva vuota. {sommario.annuncio}"
     # Il riepilogo porta la precisione globale media dei tiri (D26), che va in classifica (D27).
+    # Senza statistiche la partita non ha un numero (D36).
     riepilogo = {"punteggio": 0, "livello": 1, "tiri": COLPI_INIZIALI, "centri": 0, "durata_s": 60.0,
-                 "precisione_globale": round(sum(globali) / len(globali), 4)}
+                 "precisione_globale": round(sum(globali) / len(globali), 4), "partita": None}
     assert messaggi[1].dati == riepilogo == partita.riepilogo()
     assert messaggi[1].annuncio == "Partita finita, 0 punti."
     assert banco.contati.count("ultimo_colpo") == 1 and banco.contati.count("partita_finita") == 1
@@ -2724,3 +2725,19 @@ def test_la_riserva_vuota_finisce_senza_attesa_e_la_fine_non_si_perde(banco, mon
     messaggi = partita.abbandona()
     assert [m.tipo for m in messaggi] == ["resoconto", "info", "info"] and messaggi[-1].annuncio == "Partita abbandonata."
     assert partita.fase == "pronta" and partita.battito() == []
+
+
+def test_il_numero_della_partita_segue_le_partite_iniziate(banco, cartella_di_prova):
+    # D36: il numero è il conto delle partite iniziate nelle statistiche, anche di quelle abbandonate.
+    statistiche = Statistiche(percorso=str(cartella_di_prova / "statistiche.json"))
+    statistiche.conta("partite_iniziate", 56)
+    partita = banco.partita(statistiche=statistiche)
+    assert partita.numero is None and partita.riepilogo()["partita"] is None
+    partita.nuova()
+    assert partita.numero == 57 and partita.riepilogo()["partita"] == 57
+    partita.abbandona()
+    partita.nuova()
+    assert partita.riepilogo()["partita"] == 58
+    statistiche.azzera()
+    partita.nuova()
+    assert partita.riepilogo()["partita"] == 1

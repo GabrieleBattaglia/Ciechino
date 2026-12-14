@@ -229,8 +229,10 @@ AZIONI = {
     "primo_piano": _("si apre Ciechino mentre è già aperto, e la finestra aperta torna in primo piano"),
     "errore": _("un errore imprevisto"),
     "crash_precedente": _("all'avvio, dopo il suono d'apertura: la volta scorsa Ciechino si è chiuso per un errore grave, e la vista dice dov'è il resoconto"),
-    "dati_rovinati": _("un file dei dati, la classifica, le statistiche o le impostazioni, non si leggeva: Ciechino lo mette da parte e riparte dalla copia o da zero"),
-    "salvataggio_non_riuscito": _("la classifica, le statistiche o le impostazioni non si sono potute salvare"),
+    "dati_rovinati": _("un file dei dati, la classifica, le statistiche o le impostazioni, non si leggeva: Ciechino lo mette da parte e riparte dalla copia o da zero; "
+                       "o il file di una classifica da importare è rovinato o modificato, e Ciechino lo rifiuta"),
+    "salvataggio_non_riuscito": _("la classifica, le statistiche o le impostazioni non si sono potute salvare, o il file della classifica esportata non si è "
+                                  "potuto scrivere"),
     "scheda_non_aperta": _("la scheda audio scelta non c'è o non si apre, all'avvio o appena scelta con Ctrl+Maiusc+X, e Ciechino suona su quella "
                            "automatica, se si apre"),
     "classifica": _("si apre la classifica dei migliori, con Ctrl+K o con Classifica del menu Partita"),
@@ -248,15 +250,16 @@ AZIONI = {
     "manuale": _("Maiusc+F1, il manuale, dal menu Aiuto"),
     "novita": _("F2, le novità della versione, dal menu Aiuto"),
     "informazioni": _("F3, le informazioni sul programma, dal menu Aiuto"),
-    "file_mancante": _("il manuale o il file delle novità non c'è, o non si apre"),
+    "file_mancante": _("il manuale o il file delle novità non c'è, o non si apre, o non si legge il file scelto per importare una classifica"),
     "caffe": _("Offrimi un caffè, dal menu Aiuto"),
     "caffe_paypal": _("Dona con PayPal, nell'invito al caffè: si apre PayPal nel browser"),
     "pub": _("Entra al PUB, dal menu Aiuto"),
     "pub_aiuto": _("Chiedi aiuto al PUB, dal menu Aiuto"),
-    "domanda": _("una domanda col sì e col no, come Ctrl+N o l'uscita con una partita in corso"),
-    "confermato": _("un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, o una mail del "
-                    "PUB pronta"),
-    "annullato": _("un dialogo chiuso con Annulla o con Esc, o il no a una domanda"),
+    "domanda": _("una domanda col sì e col no, come Ctrl+N, Azzera le statistiche o l'uscita con una partita in corso"),
+    "confermato": _("un dialogo confermato con OK, come il nome in classifica, il volume, il proiettile o la scheda audio che si apre, una mail del "
+                    "PUB o della classifica pronta, una classifica importata o le statistiche azzerate"),
+    "annullato": _("un dialogo chiuso con Annulla o con Esc, il no a una domanda, una mail della classifica chiusa senza spedirla o una "
+                   "classifica vuota da esportare"),
     "campo_da_correggere": _("OK in un dialogo con un campo da correggere, come un nome vuoto in classifica"),
     "aggiornamento_disponibile": _("all'avvio del programma compilato, su GitHub c'è una versione nuova, e la proposta si apre"),
     "aggiornamento_scelto": _("Aggiorna, nella proposta dell'aggiornamento: la versione nuova si scarica"),

@@ -2,6 +2,20 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.5.0] - 2026-12-14
+
+La classifica si scambia, come ha chiesto Gabriele: due voci nuove nel menu Partita. Esporta la classifica scrive tutta la classifica in un file accanto ai dati di Ciechino, col nome Ciechino top 100 e la data, per esempio Ciechino top 100 2026-12-14.ciechino; il file è cifrato e sigillato, così nessuno lo legge con un altro programma, e se qualcuno lo modifica, anche di un solo carattere, Ciechino lo rifiuta. Poi prepara una mail con l'oggetto Ciechino top 100, il destinatario vuoto e il file già allegato, nel programma di posta che Windows usa per gli allegati, come Thunderbird o l'Outlook classico: il destinatario lo scegli tu, e la spedisci tu. Senza un programma così, come col nuovo Outlook, si apre la finestra della mail del PUB, col percorso del file negli appunti da incollare nella finestra Allega.
+
+Importa una classifica apre il dialogo di Windows per scegliere il file ricevuto. Se il sigillo è intatto, le sue voci si fondono con la tua classifica, sempre nei cento posti: quelle che c'erano già, anche le tue tornate indietro dal file di un altro, non entrano due volte, e quelle che non ci stanno restano fuori. Nella classifica la posizione di una voce importata è fra parentesi quadre, come [10]. Un resoconto dice quante voci sono entrate, quante c'erano già, quante sono rimaste fuori e quante delle tue sono uscite per far loro posto. Le statistiche contano le classifiche esportate, le mail preparate, le classifiche importate, le voci entrate e i file rifiutati.
+
+## [2.4.0] - 2026-12-14
+
+Azzera le statistiche, nel menu Partita: dopo una domanda, col No già scelto, conti, primati e ultime partite ripartono da zero, e il numero delle partite da 1; la classifica resta com'è. Una partita in corso si abbandona prima. Le statistiche contano gli azzeramenti, l'unico conto che un azzeramento non cancella, e dopo un azzeramento gli Ascolti non si riaprono da soli all'avvio.
+
+## [2.3.0] - 2026-12-14
+
+Ogni partita ha il suo numero, come ha chiesto Gabriele, e la classifica lo scrive fra parentesi tonde accanto al nome: Gabry (1) è la prima partita giocata, e se la seconda la gioca Ginny, lei avrà il (2). Il numero conta tutte le partite cominciate, anche quelle abbandonate o rimaste fuori dalla classifica, e riparte da 1 soltanto quando si azzerano le statistiche; parte dal conto delle partite iniziate che le statistiche avevano già. Lo dice anche l'annuncio della voce nuova. Le voci entrate prima non hanno il numero.
+
 ## [2.2.1] - 2026-12-14
 
 Il colpo parte sempre dal centro, come ha chiesto Gabriele: fino alla 2.2.0 il proiettile si sentiva subito nel punto del puntatore, perché la panoramica di ogni suono è l'angolo da cui lo senti stando sul cannone, e la parabola del proiettile, che parte proprio dal cannone, quell'angolo non lo cambia mai. Adesso il proiettile parte dal centro, come lo sparo, e si sposta verso il lato del tiro in linea retta, coi metri che percorre: a metà strada è a metà, e quando arriva, sul bersaglio o a terra, è esattamente nel punto dell'impatto, quello della direzione. La parabola, cioè la nota che sale e scende con l'altezza, e il volume che cala con la distanza non cambiano. Anche negli Ascolti e nell'esempio della scelta del proiettile.

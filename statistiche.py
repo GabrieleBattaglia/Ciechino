@@ -20,7 +20,8 @@ I conti arrivano da sette strade:
   lingua_cambiata, proiettile_cambiato, scheda_cambiata e scheda_non_aperta, le schede audio scelte
   con Ctrl+Maiusc+X e quelle scelte che non c'erano o non si aprivano (D20), mail_al_pub_pronte,
   registri_al_pub, e per gli Ascolti (D23) ascolti_aperti, ascolti_d_avvio, quelli aperti da soli
-  all'avvio, e ascolti_finiti; dalla regia degli Ascolti passi_ascoltati; e qualunque chiave
+  all'avvio, e ascolti_finiti; da D38 classifiche_esportate, mail_della_classifica, classifiche_importate,
+  voci_importate e importazioni_rifiutate; dalla regia degli Ascolti passi_ascoltati; e qualunque chiave
   nuova, che la pagina dice nella sezione degli altri conti finché non ha un'etichetta sua;
 - suono(evento), per ogni evento sonoro, contato per nome;
 - bersaglio_apparso(forma, mobile, bonus, portante=None), per ogni bersaglio che nasce, col timbro
@@ -62,7 +63,8 @@ CHIAVI_DEI_CONTI = ("avvii", "partite_iniziate", "partite_finite", "partite_abba
                     "pause_rifiutate", "attese_della_palestra", "partite_col_seno", "partite_col_triangolo", "partite_con_la_sega_morbida", "ingressi_in_classifica", "lingua_cambiata",
                     "proiettile_cambiato", "scheda_cambiata", "scheda_non_aperta", "mail_al_pub_pronte", "registri_al_pub",
                     "ascolti_aperti", "ascolti_d_avvio", "passi_ascoltati", "ascolti_finiti", "mire_annullate", "barre_ripartite", "proiettili_perduti",
-                    "mire_sparate", "mire_scadute", "tasti_della_mira")
+                    "mire_sparate", "mire_scadute", "tasti_della_mira", "classifiche_esportate", "mail_della_classifica", "classifiche_importate",
+                    "voci_importate", "importazioni_rifiutate", "azzeramenti")
 # Le chiavi dei valori presi nella mira, nell'ordine della pagina: da D29 i valori della mira manuale, poi
 # i conti delle scivolate di prima della 2.0.0, scelti con lo spazio, fermati al minimo nei bip, presi
 # al massimo con lo spazio appena finita la scivolata, e i massimi di prima della 0.10.0, quando la
@@ -287,6 +289,14 @@ class Statistiche:
         """Scrive il file; vero se è riuscito."""
         self.dati["salvato"] = self._iso()
         return scrivi_dati(self.dati, self._file())
+
+    def azzera(self):
+        """Riparte da zero, come al primo avvio, col giorno di adesso (D37): i conti, i primati, le ultime
+        partite, i suoni, e con le partite iniziate il numero delle partite della classifica (D36). Resta
+        soltanto il conto degli azzeramenti, che cresce di uno."""
+        azzeramenti = _somma(self.dati["conti"].get("azzeramenti", 0), 1)
+        self.dati = nuovi_dati(self._iso())
+        self.dati["conti"]["azzeramenti"] = azzeramenti
 
     # I conti.
 
@@ -550,6 +560,15 @@ class Pagina:
             self._voce(_("Mail al PUB preparate: {n}."), self.c("mail_al_pub_pronte")),
             # Traduttori: le mail d'aiuto al PUB preparate col file dei registri degli errori allegato.
             self._voce(_("Mail d'aiuto al PUB coi registri allegati: {n}."), self.c("registri_al_pub")),
+            # Traduttori: da qui, la classifica esportata in un file da spedire per posta, e quella importata dal file di un altro, dal menu Partita.
+            self._voce(_("Classifiche esportate: {n}."), self.c("classifiche_esportate")),
+            self._voce(_("Mail con la classifica allegata preparate: {n}."), self.c("mail_della_classifica")),
+            self._voce(_("Classifiche importate: {n}."), self.c("classifiche_importate")),
+            self._voce(_("Voci entrate in classifica importando: {n}."), self.c("voci_importate")),
+            # Traduttori: i file di classifica che Importa una classifica ha rifiutato, perché rovinati, modificati o di altro genere.
+            self._voce(_("File di classifica rifiutati: {n}."), self.c("importazioni_rifiutate")),
+            # Traduttori: le volte in cui le statistiche sono state azzerate dal menu Partita; questo conto sopravvive all'azzeramento.
+            self._voce(_("Azzeramenti delle statistiche: {n}."), self.c("azzeramenti")),
             self._voce(_("Partite giocate: {n}."), self.partite()),
             _("Tempo di gioco: {durata}.").format(durata=testi.durata(self.d["tempo_di_gioco"])) if self.d["tempo_di_gioco"] else "",
             self._voce(_("Tiri: {n}."), tiri),

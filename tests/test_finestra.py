@@ -33,7 +33,9 @@ import costanti
 import impostazioni
 import partita as modulo_partita
 import percorsi
+import posta
 import resoconti
+import scambio
 import schede
 import suoni
 from gui import dialoghi
@@ -315,7 +317,8 @@ def test_i_menu_coi_tasti_giusti(finestra):
             rapido = voce.GetAccel()
             tasti[voce.GetItemLabelText()] = rapido.ToString() if rapido is not None else None
     assert tasti == {
-        "Nuova partita": "Ctrl+N", "Pausa": "Ctrl+P", "Classifica": "Ctrl+K", "Statistiche": "Ctrl+T", "Esci": "Ctrl+Q",
+        "Nuova partita": "Ctrl+N", "Pausa": "Ctrl+P", "Classifica": "Ctrl+K", "Statistiche": "Ctrl+T", "Esporta la classifica...": None,
+        "Importa una classifica...": None, "Azzera le statistiche...": None, "Esci": "Ctrl+Q",
         "Volume...": None, "Scheda audio...": "Ctrl+Shift+X", "Proiettile...": None, "Leggi i resoconti con la sintesi": None,
         "Lingua...": None, "Guida ai comandi": "F1", "Manuale": "Shift+F1", "Novità": "F2", "Informazioni": "F3", "Ascolti...": None, "Offrimi un caffè...": None,
         "Entra al PUB, il gruppo di supporto...": None, "Chiedi aiuto al PUB...": None,
@@ -2324,3 +2327,191 @@ def test_la_rete_per_gli_errori(monkeypatch):
     assert problemi == [KeyError] and chiamati[0] == "prima" and chiamati[1] == (finestra.errore_imprevisto, (KeyError, errore))
     threading.excepthook(threading.ExceptHookArgs((OSError, OSError("disco"), None, None)))
     assert problemi[-1] is OSError and chiamati[-1] == "prima nei fili"
+
+
+# L'azzeramento delle statistiche (D37) e la classifica che si scambia (D38).
+
+def _due_voci():
+    voci = [{"nome": "Gabry", "punteggio": 900, "data": "2026-12-01T10:00:00", "livello": 2, "tiri": 14, "centri": 6, "durata_s": 120.0,
+             "precisione_globale": 0.5, "partita": 4},
+            {"nome": "Bruno", "punteggio": 300, "data": "2026-12-02T10:00:00", "livello": 1, "tiri": 10, "centri": 2, "durata_s": 80.0,
+             "precisione_globale": 0.25, "partita": 5}]
+    assert classifica.salva(voci)
+    return voci
+
+
+def _ultime_righe(finestra, quante):
+    return finestra.vista.GetValue().splitlines()[-quante:]
+
+
+def test_azzera_le_statistiche_dopo_il_si(finestra, sentiti, messaggi):
+    finestra.statistiche.conta("partite_iniziate", 9)
+    messaggi.risposta = wx.NO
+    finestra._esegui(finestra.azzera_le_statistiche)
+    assert finestra.statistiche.dati["conti"]["partite_iniziate"] == 9 and sentiti == ["domanda", "annullato"]
+    assert "la classifica resta com'è" in messaggi[-1][0]
+    messaggi.risposta = wx.YES
+    finestra._esegui(finestra.azzera_le_statistiche)
+    conti = finestra.statistiche.dati["conti"]
+    assert conti["partite_iniziate"] == 0 and conti["azzeramenti"] == 1
+    assert _leggi(costanti.FILE_STATISTICHE)["conti"]["azzeramenti"] == 1
+    assert sentiti[-2:] == ["domanda", "confermato"]
+    assert _ultime_righe(finestra, 1) == ["Statistiche azzerate: la prossima partita è la numero 1."]
+    # Dopo un azzeramento gli Ascolti non si riaprono da soli all'avvio: le partite c'erano.
+    assert finestra._partite_cominciate()
+
+
+def test_azzera_le_statistiche_con_una_partita_in_corso(finestra, sentiti, messaggi):
+    finestra._esegui(finestra.nuova_partita)
+    messaggi.risposta = wx.YES
+    finestra._esegui(finestra.azzera_le_statistiche)
+    assert messaggi[-1][0].startswith("Una partita è in corso: la abbandoni e azzeri tutte le statistiche?")
+    assert finestra.partita.chiamate[-1] == "abbandona" and not finestra.partita.in_corso()
+    assert finestra.statistiche.dati["conti"]["azzeramenti"] == 1
+
+
+def test_esporta_la_classifica_vuota(finestra, sentiti):
+    finestra._esegui(finestra.esporta_la_classifica)
+    assert sentiti == ["annullato"] and _ultime_righe(finestra, 1) == ["La classifica è vuota: non c'è niente da esportare."]
+    assert not finestra.statistiche.dati["conti"]["classifiche_esportate"]
+
+
+def _finestra_mail_finta(monkeypatch):
+    import GBwx
+
+    mail = []
+    monkeypatch.setattr(GBwx, "finestra_mail", lambda genitore, titolo, destinatario, oggetto, corpo, spiegazione, passi, pulsanti, senza_posta="",
+                        casella=None, **opzioni: mail.append((titolo, destinatario, oggetto, passi)) or True)
+    return mail
+
+
+def test_esporta_la_classifica_senza_il_mapi(finestra, sentiti, monkeypatch):
+    _due_voci()
+    mail, appunti = _finestra_mail_finta(monkeypatch), []
+    monkeypatch.setattr(posta, "programma_mapi", lambda: None)
+    monkeypatch.setattr(finestra, "_negli_appunti", appunti.append)
+    finestra._esegui(finestra.esporta_la_classifica)
+    percorso = scambio.percorso_d_esportazione()
+    assert [(v["nome"], v["partita"]) for v in scambio.importa(percorso)] == [("Gabry", 4), ("Bruno", 5)]
+    # Il percorso va negli appunti prima della finestra della mail, e il passo dell'allegato lo copia di nuovo.
+    assert appunti == [percorso]
+    assert [m[:3] for m in mail] == [("Esporta la classifica", "", "Ciechino top 100")] and mail[0][3][2][1] == percorso
+    assert sentiti == ["confermato"]
+    conti = finestra.statistiche.dati["conti"]
+    assert (conti["classifiche_esportate"], conti["mail_della_classifica"], conti["mail_al_pub_pronte"]) == (1, 1, 0)
+    assert _ultime_righe(finestra, 2) == [
+        f"Ho esportato la classifica, 2 voci, nel file {percorso.rsplit(chr(92), 1)[-1]}, nella cartella dei dati di Ciechino.",
+        "La mail con la classifica è pronta: allegale il file, scegli il destinatario e spediscila tu."]
+
+
+def _aspetta_il_mapi(finestra):
+    for _giro in range(500):
+        wx.Yield()
+        if not finestra._mail_mapi_in_corso:
+            return
+        time.sleep(0.01)
+    raise AssertionError("il filo del MAPI non ha finito")
+
+
+def test_esporta_la_classifica_col_mapi(finestra, sentiti, monkeypatch):
+    _due_voci()
+    mail, appunti = _finestra_mail_finta(monkeypatch), []
+    monkeypatch.setattr(finestra, "_negli_appunti", appunti.append)
+    monkeypatch.setattr(posta, "programma_mapi", lambda: "Mozilla Thunderbird")
+    codici, chiamate = [posta.SUCCESSO, posta.ANNULLATA, 3], []
+    fili = []
+
+    def prepara(oggetto, corpo, allegato):
+        fili.append(threading.current_thread() is not threading.main_thread())
+        chiamate.append((oggetto, allegato))
+        return codici.pop(0)
+
+    monkeypatch.setattr(posta, "prepara", prepara)
+    percorso = scambio.percorso_d_esportazione()
+    finestra._esegui(finestra.esporta_la_classifica)
+    assert finestra._mail_mapi_in_corso
+    _aspetta_il_mapi(finestra)
+    # Il MAPI lavora in un filo suo, e la risposta torna nel filo della finestra.
+    assert fili == [True] and chiamate == [("Ciechino top 100", percorso)]
+    assert _ultime_righe(finestra, 2) == ["Preparo in Mozilla Thunderbird la mail con la classifica allegata.",
+                                          "La mail con la classifica allegata è in Mozilla Thunderbird: scegli il destinatario e spediscila tu, se non "
+                                          "l'hai già fatto."]
+    assert sentiti[-1] == "confermato" and finestra.statistiche.dati["conti"]["mail_della_classifica"] == 1
+    finestra._esegui(finestra.esporta_la_classifica)
+    _aspetta_il_mapi(finestra)
+    assert sentiti[-1] == "annullato" and _ultime_righe(finestra, 1) == [
+        "La mail con la classifica è stata chiusa senza spedirla; il file resta nella cartella dei dati di Ciechino."]
+    assert mail == [] and appunti == []
+    # Un errore del MAPI porta alla finestra della mail.
+    finestra._esegui(finestra.esporta_la_classifica)
+    _aspetta_il_mapi(finestra)
+    assert len(mail) == 1 and appunti == [percorso] and sentiti[-1] == "confermato"
+    assert finestra.statistiche.dati["conti"]["mail_della_classifica"] == 2
+
+
+def test_importa_una_classifica(finestra, sentiti, cartella_di_prova):
+    mie = _due_voci()
+    percorso = str(cartella_di_prova / "di Ginny.ciechino")
+    ginny = {**mie[1], "nome": "Ginny", "punteggio": 500, "partita": 2}
+    scambio.esporta([mie[0], ginny], percorso)
+    finestra._esegui(lambda: finestra._importa(percorso))
+    voci = _leggi(costanti.FILE_CLASSIFICA)["voci"]
+    assert [(v["nome"], v.get("importata", False)) for v in voci] == [("Gabry", False), ("Ginny", True), ("Bruno", False)]
+    righe = finestra.vista.GetValue().splitlines()
+    assert "Il file porta 2 voci: 1 entra in classifica, 1 c'era già." in righe
+    assert righe[-2].split()[:4] == ["[2]", "Ginny", "(2)", "500"] and righe[-1].split()[:3] == ["3", "Bruno", "(5)"]
+    assert sentiti[-1] == "confermato"
+    conti = finestra.statistiche.dati["conti"]
+    assert (conti["classifiche_importate"], conti["voci_importate"]) == (1, 1)
+    # Lo stesso file di nuovo: niente entra, e la classifica non si riscrive.
+    finestra._esegui(lambda: finestra._importa(percorso))
+    assert _ultime_righe(finestra, 1) == ["Il file porta 2 voci: nessuna entra in classifica, 2 c'erano già."]
+    # Un byte cambiato: il file si rifiuta.
+    with open(percorso, "r+b") as file:
+        file.seek(30)
+        byte = file.read(1)
+        file.seek(30)
+        file.write(bytes([byte[0] ^ 1]))
+    finestra._esegui(lambda: finestra._importa(percorso))
+    assert sentiti[-1] == "dati_rovinati"
+    assert _ultime_righe(finestra, 1) == ["Non importo di Ginny.ciechino: il file è rovinato o è stato modificato."]
+    assert finestra.statistiche.dati["conti"]["importazioni_rifiutate"] == 1
+    assert [v["nome"] for v in _leggi(costanti.FILE_CLASSIFICA)["voci"]] == ["Gabry", "Ginny", "Bruno"]
+
+
+def test_importa_dal_dialogo_di_windows(finestra, sentiti, cartella_di_prova, monkeypatch):
+    percorso = str(cartella_di_prova / "di Bruno.ciechino")
+    scambio.esporta(_due_voci(), percorso)
+    classifica.salva([])
+    aperti = []
+
+    class DialogoFinto:
+        risposta = wx.ID_OK
+
+        def __init__(self, genitore, titolo, defaultDir="", wildcard="", style=0):
+            aperti.append((titolo, wildcard, style))
+
+        def ShowModal(self):
+            return DialogoFinto.risposta
+
+        def GetPath(self):
+            return percorso if DialogoFinto.risposta == wx.ID_OK else ""
+
+        def Destroy(self):
+            pass
+
+    monkeypatch.setattr(wx, "FileDialog", DialogoFinto)
+    finestra._esegui(finestra.importa_una_classifica)
+    assert aperti == [("Importa una classifica", "Classifiche di Ciechino (*.ciechino)|*.ciechino|Tutti i file (*.*)|*.*",
+                       wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)]
+    assert [v["nome"] for v in _leggi(costanti.FILE_CLASSIFICA)["voci"]] == ["Gabry", "Bruno"]
+    DialogoFinto.risposta = wx.ID_CANCEL
+    finestra._esegui(finestra.importa_una_classifica)
+    assert sentiti[-1] == "annullato" and _ultime_righe(finestra, 1) == ["Importa una classifica: nessun file scelto."]
+    # Con una voce che aspetta il nome non si importa: la sua classifica è quella di prima.
+    finestra._nome_in_attesa = object()
+    try:
+        finestra._esegui(finestra.importa_una_classifica)
+    finally:
+        finestra._nome_in_attesa = None
+    assert len(aperti) == 2 and _ultime_righe(finestra, 1) == ["Prima scrivi il nome della partita appena entrata in classifica, poi importa."]
