@@ -6,6 +6,8 @@ Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
 La distanza si sente meglio (D40): il volume scende di mezzo decibel a metro, il doppio di prima. Un bersaglio sulla sfera vicina, a 30 metri, suona come prima, e uno sulla sfera lontana, a 80, è 25 decibel più piano invece di 12,5: i vicini restano forti e i lontanissimi suonano lontanissimi. La stessa legge vale per il proiettile, il tonfo, il colpito e il bonus colpito, così un effetto e un bersaglio alla stessa distanza tornano insieme. Il proiettile appena sparato, nei primi 15 metri, non supera il volume di prima, e oltre i 123 metri il volume non scende più. Scelta da Gabriele con una prova d'ascolto alla cieca, quattro preferenze su quattro per la legge nuova e nessuna nelle coppie di controllo.
 
+Pubblicata su GitHub il 15 dicembre 2026 come release v2.5.4, con l'archivio Ciechino.zip e l'installatore Ciechino-Setup.exe in allegato. Verificato che l'aggiornamento automatico la riconosca e ne riceva le note. L'eseguibile è stato provato su una copia a volume zero, su un desktop di Windows nascosto: apertura, gli Ascolti partiti da soli alla prima apertura, chiusura senza processi rimasti e senza auto_updater_error.log.
+
 ## [2.5.3] - 2026-12-15
 
 Le classifiche esportate, i file «Ciechino top 100» che Esporta la classifica scrive accanto ai dati, restano fuori dall'archivio dell'aggiornamento e dall'installatore, come la classifica, le statistiche e le impostazioni: sono di chi gioca, e un pacchetto preparato dopo una partita di prova non deve portarsele dietro.
