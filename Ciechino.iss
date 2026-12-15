@@ -69,7 +69,7 @@ Type: filesandordirs; Name: "{app}\_internal_vecchio"
 ; Il pacchetto a cartella di PyInstaller, senza i dati che una prova avesse lasciato in dist, come fa
 ; zip_maker.py. Ogni motivo comincia con la barra rovesciata, che lo lega alla cartella dell'eseguibile:
 ; i file che Ciechino scrive cominciano tutti col suo nome e un trattino, poi la lingua scelta e i registri.
-Source: "dist\Ciechino\*"; DestDir: "{app}"; Excludes: "\Ciechino - *,\selected_language.json,\*.log,\*.log.1,\*.tmp,\*.bak"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "dist\Ciechino\*"; DestDir: "{app}"; Excludes: "\Ciechino - *,\Ciechino top *.ciechino,\selected_language.json,\*.log,\*.log.1,\*.tmp,\*.bak"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\Ciechino"; Filename: "{app}\Ciechino.exe"

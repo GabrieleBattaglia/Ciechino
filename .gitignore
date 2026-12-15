@@ -19,6 +19,8 @@ Ciechino-Setup*.exe
 /Ciechino - *.json.*
 /selected_language.json
 /Ciechino - Registri per il PUB.txt
+# Le classifiche esportate (D38), scritte accanto ai dati.
+/Ciechino top *.ciechino
 # I registri delle sessioni, accanto al programma, con le loro copie.
 Ciechino - *.log
 Ciechino - *.log.*

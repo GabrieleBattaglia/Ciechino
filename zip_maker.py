@@ -23,6 +23,8 @@ FUORI = [
     # La lingua scelta, che polipo di GBUtils salva accanto ai dati (lingua.py).
     "selected_language.json",
     "*.log.1",
+    # Le classifiche esportate (D38), che Esporta la classifica scrive accanto ai dati: sono di chi gioca.
+    f"{NOME} top *.ciechino",
 ]
 
 

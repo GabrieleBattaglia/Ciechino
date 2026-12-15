@@ -2,6 +2,10 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.5.3] - 2026-12-15
+
+Le classifiche esportate, i file «Ciechino top 100» che Esporta la classifica scrive accanto ai dati, restano fuori dall'archivio dell'aggiornamento e dall'installatore, come la classifica, le statistiche e le impostazioni: sono di chi gioca, e un pacchetto preparato dopo una partita di prova non deve portarsele dietro.
+
 ## [2.5.2] - 2026-12-14
 
 Quando parte il colpo, con Invio o allo scadere del tempo della mira, la vista scrive una riga sola, il numero del tiro e i tre valori come li diceva la barra di stato, per esempio «Tiro 12: direzione 12,5 gradi a sinistra, alzo 45,0 gradi, potenza 63%.», e il cursore ci va sopra prima che il fuoco torni alla vista. Così NVDA legge quella riga, e non più il resoconto lungo del tiro di prima, che stava sotto il cursore. La riga resta l'ultima della vista finché il proiettile non tocca terra o un bersaglio; poi arriva il resoconto del tiro, come prima. La sintesi non la ripete.
