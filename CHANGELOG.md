@@ -2,6 +2,10 @@
 
 Tutti i cambiamenti e le novità introdotte nelle versioni di Ciechino.
 
+## [2.5.5] - 2026-12-15
+
+Il README aggiorna il catalogo delle traduzioni con pybabel update --ignore-obsolete: le frasi che Ciechino non usa più non restano nei messages.po come voci obsolete. Oggi i cataloghi non ne hanno, e il programma non cambia (richiesta di Gabriele del 15 dicembre 2026, nata dalla pulizia dei cataloghi di Orologic e di Tornello).
+
 ## [2.5.4] - 2026-12-15
 
 La distanza si sente meglio (D40): il volume scende di mezzo decibel a metro, il doppio di prima. Un bersaglio sulla sfera vicina, a 30 metri, suona come prima, e uno sulla sfera lontana, a 80, è 25 decibel più piano invece di 12,5: i vicini restano forti e i lontanissimi suonano lontanissimi. La stessa legge vale per il proiettile, il tonfo, il colpito e il bonus colpito, così un effetto e un bersaglio alla stessa distanza tornano insieme. Il proiettile appena sparato, nei primi 15 metri, non supera il volume di prima, e oltre i 123 metri il volume non scende più. Scelta da Gabriele con una prova d'ascolto alla cieca, quattro preferenze su quattro per la legge nuova e nessuna nelle coppie di controllo.
