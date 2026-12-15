@@ -75,10 +75,16 @@ FREQUENZA_AL_SUOLO = 220.0
 OTTAVE_DEL_SUONO = 4
 ALTEZZA_TETTO_DEL_SUONO = ALTEZZA_CANNONE + VELOCITA_MASSIMA ** 2 / (2.0 * GRAVITA)
 METRI_PER_OTTAVA = ALTEZZA_TETTO_DEL_SUONO / OTTAVE_DEL_SUONO
-# La distanza: il volume scende in decibel, linearmente con i metri dal cannone, fino a un pavimento.
+# La distanza: il volume scende in decibel, linearmente con i metri dal cannone, di DB_PER_METRO a metro; sulla
+# sfera vicina, a CUPOLA_RAGGIO_INTERNO metri, vale GUADAGNO_DB_SFERA_VICINA. Mai sopra GUADAGNO_DB_VICINO, che
+# tocca soltanto il proiettile appena sparato, nei primi 15 metri, e mai sotto GUADAGNO_DB_MINIMO, oltre i 123 metri,
+# dove arriva soltanto il proiettile dei tiri più lunghi. Da D40, 15 dicembre 2026; fino alla 2.5.3 il volume scendeva
+# di un quarto di decibel a metro, da meno 6 al cannone fino a meno 36, e fra la sfera vicina e la lontana c'erano
+# 12,5 decibel invece di 25.
 GUADAGNO_DB_VICINO = -6.0
-DB_PER_METRO = 0.25
-GUADAGNO_DB_MINIMO = -36.0
+GUADAGNO_DB_SFERA_VICINA = -13.5
+DB_PER_METRO = 0.5
+GUADAGNO_DB_MINIMO = -60.0
 
 # La mira manuale (D29, dal 22 novembre 2026; fino alla 1.0.0 erano tre scivolate da fermare con lo
 # spazio): tre valori, direzione, alzo e potenza, nell'ordine, che si muovono insieme finché i loro

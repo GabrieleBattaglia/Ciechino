@@ -40,6 +40,7 @@ from costanti import (
     FREQUENZA_AL_SUOLO,
     GRAVITA,
     GUADAGNO_DB_MINIMO,
+    GUADAGNO_DB_SFERA_VICINA,
     GUADAGNO_DB_VICINO,
     MARGINE_DI_COPERTURA,
     METRI_PER_OTTAVA,
@@ -513,9 +514,10 @@ def frequenza_di(y):
 
 def guadagno_db_di(distanza):
     """Il guadagno in decibel di un suono a quella distanza dal cannone: scende linearmente coi
-    metri, fino al pavimento di GUADAGNO_DB_MINIMO."""
-    decibel = GUADAGNO_DB_VICINO - DB_PER_METRO * _array(distanza)
-    return scalare_o_array(np.maximum(decibel, GUADAGNO_DB_MINIMO))
+    metri, DB_PER_METRO a metro, e vale GUADAGNO_DB_SFERA_VICINA sulla sfera vicina; mai sopra il tetto di
+    GUADAGNO_DB_VICINO, mai sotto il pavimento di GUADAGNO_DB_MINIMO (D40)."""
+    decibel = GUADAGNO_DB_SFERA_VICINA - DB_PER_METRO * (_array(distanza) - CUPOLA_RAGGIO_INTERNO)
+    return scalare_o_array(np.clip(decibel, GUADAGNO_DB_MINIMO, GUADAGNO_DB_VICINO))
 
 
 def guadagno_di(distanza):

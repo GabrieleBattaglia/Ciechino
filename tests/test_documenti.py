@@ -71,6 +71,7 @@ from costanti import (
     GRAVITA,
     GRAZIA_DELL_ATTESA,
     GUADAGNO_DB_MINIMO,
+    GUADAGNO_DB_SFERA_VICINA,
     GUADAGNO_DB_VICINO,
     LIVELLO_DEI_BONUS,
     MARGINE_DI_COPERTURA,
@@ -766,14 +767,16 @@ def test_il_suono_dello_spazio():
     mancanti = [frase for frase in frasi if frase not in nota]
     assert not mancanti, f"frasi della nota che il manuale non dice come il codice: {mancanti}"
     gittata = max(fisica.distanza_orizzontale(fisica.Traiettoria(0.0, alzo, VELOCITA_MASSIMA).punto_a_terra()) for alzo in np.linspace(ALZO_MINIMO, ALZO_MASSIMO, 701))
-    pavimento = (GUADAGNO_DB_VICINO - GUADAGNO_DB_MINIMO) / DB_PER_METRO
+    pavimento = CUPOLA_RAGGIO_INTERNO + (GUADAGNO_DB_SFERA_VICINA - GUADAGNO_DB_MINIMO) / DB_PER_METRO
+    tetto = CUPOLA_RAGGIO_INTERNO - (GUADAGNO_DB_VICINO - GUADAGNO_DB_SFERA_VICINA) / DB_PER_METRO
     assert gittata > pavimento, "il manuale dice che soltanto il proiettile va oltre il pavimento del volume"
     volume = _sezione(manuale, "volume-distanza")
     frasi = [
         f"ogni {testi.intero(1 / DB_PER_METRO)} metri in più il suono scende di un decibel",
-        f"sulla sfera vicina, a {testi.intero(CUPOLA_RAGGIO_INTERNO)} metri, suona circa {testi.numero(DB_PER_METRO * (CUPOLA_RAGGIO - CUPOLA_RAGGIO_INTERNO))} "
+        f"sulla sfera vicina, a {testi.intero(CUPOLA_RAGGIO_INTERNO)} metri, suona circa {testi.numero(DB_PER_METRO * (CUPOLA_RAGGIO - CUPOLA_RAGGIO_INTERNO), 0)} "
         f"decibel più forte di uno sulla sfera lontana, a {testi.intero(CUPOLA_RAGGIO)}",
         f"oltre i {testi.intero(pavimento)} metri, dove arriva soltanto il proiettile nei tiri più lunghi, fino a {testi.intero(gittata)} metri",
+        f"primi {testi.intero(tetto)} metri, che fa soltanto il proiettile appena sparato, il volume resta quello più forte",
     ]
     mancanti = [frase for frase in frasi if frase not in volume]
     assert not mancanti, f"frasi del volume che il manuale non dice come il codice: {mancanti}"

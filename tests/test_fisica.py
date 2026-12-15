@@ -37,6 +37,7 @@ from costanti import (
     FREQUENZA_AL_SUOLO,
     GRAVITA,
     GUADAGNO_DB_MINIMO,
+    GUADAGNO_DB_SFERA_VICINA,
     GUADAGNO_DB_VICINO,
     MARGINE_DI_COPERTURA,
     METRI_PER_OTTAVA,
@@ -310,8 +311,16 @@ def test_il_suono_del_tiro_piu_alto_sale_fino_all_apice():
 
 def test_guadagni():
     assert fisica.guadagno_db_di(0.0) == pytest.approx(GUADAGNO_DB_VICINO)
-    assert fisica.guadagno_db_di(10.0) == pytest.approx(GUADAGNO_DB_VICINO - 10.0 * DB_PER_METRO)
+    assert fisica.guadagno_db_di(CUPOLA_RAGGIO_INTERNO) == pytest.approx(GUADAGNO_DB_SFERA_VICINA)
+    assert fisica.guadagno_db_di(CUPOLA_RAGGIO_INTERNO + 10.0) == pytest.approx(GUADAGNO_DB_SFERA_VICINA - 10.0 * DB_PER_METRO)
     assert fisica.guadagno_db_di(1e6) == pytest.approx(GUADAGNO_DB_MINIMO)
+    # D40: dalla prova alla cieca del 15 dicembre 2026, 25 decibel fra la sfera vicina e la lontana, il tetto fino
+    # ai 15 metri e il pavimento dai 123.
+    assert fisica.guadagno_db_di(CUPOLA_RAGGIO_INTERNO) - fisica.guadagno_db_di(CUPOLA_RAGGIO) == pytest.approx(25.0)
+    assert fisica.guadagno_db_di(15.0) == pytest.approx(GUADAGNO_DB_VICINO)
+    assert fisica.guadagno_db_di(15.5) < GUADAGNO_DB_VICINO
+    assert fisica.guadagno_db_di(123.0) == pytest.approx(GUADAGNO_DB_MINIMO)
+    assert fisica.guadagno_db_di(122.5) > GUADAGNO_DB_MINIMO
     distanze = np.array([0.0, 20.0, 80.0, 1000.0])
     assert np.allclose(fisica.guadagno_di(distanze), 10 ** (fisica.guadagno_db_di(distanze) / 20))
     assert np.all(np.diff(fisica.guadagno_di(distanze)) <= 0.0)
