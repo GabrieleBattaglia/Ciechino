@@ -81,7 +81,7 @@ Ciechino nasce in italiano, ma ogni testo per l'utente passa da lingua.py, con l
 
     pybabel extract -F babel.cfg -k _ -k ngettext:1,2 -k plurale:2,3 --add-comments=Traduttori: --project=Ciechino --version=2.5.4 --copyright-holder="Gabriele Battaglia" --msgid-bugs-address=https://github.com/GabrieleBattaglia/Ciechino/issues -o locales/messages.pot .
     pybabel init -i locales/messages.pot -d locales -l en
-    pybabel update -i locales/messages.pot -d locales
+    pybabel update -i locales/messages.pot -d locales --ignore-obsolete
     pybabel compile -d locales
 
 Una traduzione è il file locales/CODICE/LC_MESSAGES/messages.po, dove CODICE è il codice della lingua, come en o es, e si traduce con un programma come Poedit o con polib. I nomi fra graffe, come {n} o {livello}, restano identici, ma si possono spostare nella frase; i testi con un numero hanno una forma per ogni plurale della lingua. pybabel compile crea i messages.mo, che il pacchetto porta con sé. La lingua si sceglie con Lingua, nel menu Impostazioni, e vale dal riavvio; al primo avvio Ciechino parla la lingua di Windows, se qualcuno l'ha tradotta. Una traduzione si propone con una pull request, o mandando il suo messages.po al PUB. Il manuale resta in italiano.
