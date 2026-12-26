@@ -249,8 +249,8 @@ def test_i_preset_nuovi_sono_quelli_della_tabella(creata):
     for nome in crea_preset.PRESET:
         preset = creata.dati[nome]
         assert {chiave: preset[chiave] for chiave in ("descrizione", "score", "kind", "adsr")} == crea_preset.campi(nome)
-        # Le firme subito dopo la descrizione, come vuole il formato della collezione.
-        assert list(preset) == ["descrizione", "usato_da", "score", "kind", "adsr"]
+        # L'id in testa, da GBUtils V353, e le firme subito dopo la descrizione, come vuole il formato della collezione.
+        assert list(preset) == ["id", "descrizione", "usato_da", "score", "kind", "adsr"]
         assert preset["usato_da"] == [crea_preset.APP]
 
 
@@ -470,9 +470,10 @@ def test_un_preset_ritoccato_resta_finche_non_si_sostituisce(tmp_path, creata):
     esito = crea_preset.crea(str(percorso), sostituisci=True)
     assert esito.sostituiti == ["ciechino_sparo"] and esito.scritto
     rimesso = _leggi(percorso)["ciechino_sparo"]
-    assert {k: v for k, v in rimesso.items() if k != "usato_da"} == crea_preset.campi("ciechino_sparo")
+    assert {k: v for k, v in rimesso.items() if k not in ("id", "usato_da")} == crea_preset.campi("ciechino_sparo")
+    assert rimesso["id"] == dati["ciechino_sparo"]["id"]
     assert rimesso["usato_da"] == [crea_preset.APP]
-    assert list(rimesso) == ["descrizione", "usato_da", "score", "kind", "adsr"]
+    assert list(rimesso) == ["id", "descrizione", "usato_da", "score", "kind", "adsr"]
 
 
 def test_la_firma_mancante_si_rimette(tmp_path, creata):
